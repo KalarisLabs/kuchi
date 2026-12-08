@@ -10,7 +10,7 @@ from urllib.parse import urlparse, unquote
 
 def verify_site(directory, require_local_media=False):
     directory = Path(directory)
-    videos = json.loads((directory / 'videos.json').read_text())
+    videos = json.loads((directory / 'videos.json').read_text(encoding='utf-8'))
     if not videos:
         raise ValueError('The gallery catalog is empty')
     errors = []
@@ -75,7 +75,7 @@ def verify_runtime_assets(directory):
 
     for html in root.glob('*.html'):
         page = PageAssets()
-        page.feed(html.read_text())
+        page.feed(html.read_text(encoding='utf-8'))
         queue.extend((ref, html.parent) for ref in page.paths)
     visited = set()
     while queue:
@@ -87,7 +87,7 @@ def verify_runtime_assets(directory):
             raise ValueError('Missing runtime asset: ' + str(path.relative_to(root)))
         visited.add(path)
         if path.suffix in ['.js', '.mjs']:
-            text = path.read_text()
+            text = path.read_text(encoding='utf-8')
             imports = re.findall(r"\b(?:import|export)\s+(?:[^;\n]*?\s+from\s*)?['\"](\.[^'\"]+)['\"]", text)
             imports += re.findall(r"\bimport\s*\(\s*['\"](\.[^'\"]+)['\"]", text)
             queue.extend((ref, path.parent) for ref in imports)

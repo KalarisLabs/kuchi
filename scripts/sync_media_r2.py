@@ -27,7 +27,7 @@ import time
 import uuid
 
 ROOT = Path(__file__).resolve().parent.parent
-BUCKET = json.loads((ROOT / 'site-worker/wrangler.json').read_text())['r2_buckets'][0]['bucket_name']
+BUCKET = json.loads((ROOT / 'site-worker/wrangler.json').read_text(encoding='utf-8'))['r2_buckets'][0]['bucket_name']
 MEDIA_URL = os.environ.get('KUCHI_MEDIA_URL', 'https://kuchi-media.kalarislabs.com').rstrip('/')
 BASE_URL = os.environ.get('KUCHI_BASE_URL', 'https://kuchi.kalarislabs.com').rstrip('/')
 ATTEMPTS = 6

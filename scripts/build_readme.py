@@ -4,7 +4,7 @@ import json
 from build_daily_stats import update_daily_stats
 
 ROOT = Path(__file__).resolve().parent.parent
-VIDEOS = json.loads((ROOT / 'data/videos.json').read_text())
+VIDEOS = json.loads((ROOT / 'data/videos.json').read_text(encoding='utf-8'))
 GROUPS = [
     ('device-ui-transformations', 'A. Device & UI Transformations', 'Phones, floating windows, camera moves, and interfaces that change shape.'),
     ('clean-ui-data-graphics', 'B. Clean UI, Data & Graphics', 'One focal point per scene: charts, code cards, simple geometry, and useful product actions.'),

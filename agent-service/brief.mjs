@@ -326,8 +326,11 @@ const STOP = new Set(['launch', 'video', 'demo', 'intro', 'introducing', 'online
 
 // Compares each reported shot with the reference shot it rebuilds. The remake
 // may run at a different length, so shots are judged against the reference
-// scaled by the remake's own typical ratio.
-function checkTiming(b, shots, add) {
+// scaled to it: by the stated target length when there is one, otherwise by
+// the remake's own typical shot ratio. The median alone misleads when every
+// shot drifts the same way (four even shots against an uneven reference gave
+// a 14s remake a 13.9s shot), so a stated target wins.
+function checkTiming(b, shots, add, targetSeconds) {
   const byNumber = new Map(b.shots.map(s => [s.n, s]));
   const pairs = [];
   shots.forEach((s, i) => {
@@ -337,7 +340,8 @@ function checkTiming(b, shots, add) {
     if (s.end_s > s.start_s) pairs.push({n:i + 1, s, r, seconds:s.end_s - s.start_s, reference:r.end_s - r.start_s});
   });
   if (!pairs.length) return null;
-  const scale = median(pairs.map(p => p.seconds / p.reference));
+  const referenceLength = b.shots.at(-1).end_s - b.shots[0].start_s;
+  const scale = targetSeconds && referenceLength > 0 ? targetSeconds / referenceLength : median(pairs.map(p => p.seconds / p.reference));
   let late = 0, worst = 0;
   for (const p of pairs) {
     const expected = p.reference * scale;
@@ -394,7 +398,7 @@ export function checkRemake(video, input, b = null) {
   const texts = shots.flatMap(s => s.on_screen_text ?? []).join(' ').toLowerCase();
   if (texts && own && !texts.includes(own)) add('warning', null, `"${input.product_name}" never appears in the on-screen text.`, 'Show the product name at least once, usually at the reveal and on the end card.');
   const rhythm = b && shots.length ? {reference_average_shot_s:b.average_shot_s, yours_average_shot_s:round(length / shots.length), reference_pace:b.pace} : null;
-  const timed = b ? checkTiming(b, shots, add) : null;
+  const timed = b ? checkTiming(b, shots, add, input.target_seconds) : null;
   // The average only matters when shots were not matched one by one.
   if (rhythm && !timed && (rhythm.yours_average_shot_s > b.average_shot_s * 1.5 || rhythm.yours_average_shot_s < b.average_shot_s / 1.5))
     add('warning', null, `Your average shot is ${rhythm.yours_average_shot_s}s; the reference's is ${b.average_shot_s}s.`, 'The pacing has drifted from the reference. Re-time to the blueprint, or tell the user it is intentionally different.');

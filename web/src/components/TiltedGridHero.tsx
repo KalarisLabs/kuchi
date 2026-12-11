@@ -19,7 +19,6 @@ import { createPortal } from 'react-dom';
 import { remakeBrief, videoPath } from '../lib/video-links.js';
 import { favButtonsHTML } from '../lib/favorites.js';
 import { launchDate, displayDuration } from '../lib/format.js';
-import { getLenis } from '../scripts/motion';
 import './TiltedGridHero.css';
 
 /** What the page passes for each tile. */
@@ -401,7 +400,6 @@ function Theater({ items, start, from, tileFor, onClosed }: TheaterProps) {
     // instead, so the keyboard works at once without a ring on a button nobody aimed at.
     shell.current?.focus({ preventScroll: true });
     document.body.classList.add('modal-open');
-    getLenis()?.stop();
     if (from && !reducedMotion()) {
       box.animate(
         [{ transform: flip(from, box.getBoundingClientRect()), borderRadius: '18px' }, { transform: 'none', borderRadius: '14px' }],
@@ -410,7 +408,6 @@ function Theater({ items, start, from, tileFor, onClosed }: TheaterProps) {
     }
     return () => {
       document.body.classList.remove('modal-open');
-      getLenis()?.start();
     };
     // Runs once, when the theater mounts.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -492,7 +489,6 @@ function Theater({ items, start, from, tileFor, onClosed }: TheaterProps) {
       ref={dialog}
       className="tgv"
       aria-labelledby="tgv-title"
-      data-lenis-prevent
       onCancel={(event) => { event.preventDefault(); close(); }}
       onKeyDown={onKeyDown}
       onClick={(event) => { if ((event.target as HTMLElement).hasAttribute('data-dismiss')) close(); }}

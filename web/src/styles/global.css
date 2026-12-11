@@ -8,7 +8,7 @@
    imports below afterwards. `shadcn add <component>` works as is. */
 @layer theme, base, legacy, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/utilities.css" layer(utilities);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
 @import "@fontsource-variable/inter/opsz.css";
 /* Prompt previews (remake, setup and install prompts) are set in Geist Mono (owner, 2026-11-19). */
 @import "@fontsource/geist-mono/latin-400.css";

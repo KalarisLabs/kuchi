@@ -181,7 +181,6 @@ export function KuchiPlayer() {
       ref={setLayer}
       className="kp-layer"
       aria-label={current?.title ?? "Video player"}
-      data-lenis-prevent
       // The player handles Escape itself and animates out; keep the dialog from snapping shut.
       onCancel={(event) => event.preventDefault()}
     >

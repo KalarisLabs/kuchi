@@ -15,7 +15,7 @@ const { video: v, surface = 'grid' } = Astro.props;
 ---
 <article class="video-card">
   <div class="thumb inline-player">
-    <video playsinline preload="none" data-reference-id={v.id} data-surface={surface} poster={v.poster} aria-hidden="true" tabindex="-1"></video>
+    <img class="video-poster" src={v.poster} alt="" width="320" height="200" loading="lazy" decoding="async">
     <button class="inline-play play-icon" data-play-ref={v.id} data-surface={surface} aria-label={`Play ${v.title}`}>▶</button>
     {v.excerpt && <span class="excerpt-label">Excerpt</span>}<span class="timecode">{timecode(v.clipSeconds)}</span>
   </div>

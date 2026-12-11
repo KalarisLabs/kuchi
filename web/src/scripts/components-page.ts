@@ -15,6 +15,11 @@ const $$ = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode =
 
 const SITE = location.origin;
 const cards = $$('.cmp-card');
+const cardSearch = new Map(cards.map((card) => {
+  const title = $('.cmp-title', card)?.textContent ?? '';
+  const description = $('.cmp-desc-snippet', card)?.textContent ?? '';
+  return [card.dataset.name, `${title} ${description} ${card.dataset.cat ?? ''}`.toLowerCase()];
+}));
 const search = $<HTMLInputElement>('#cmp-search');
 const sidebarSearch = $<HTMLInputElement>('#cmp-sidebar-search');
 const count = $('#cmp-count');
@@ -50,8 +55,8 @@ function apply() {
 
   for (const card of cards) {
     const cardCat = card.dataset.cat;
-    const cardSearch = card.dataset.search ?? '';
-    const hit = inCategory(card.dataset.name ?? '', cardCat) && (!q || cardSearch.includes(q));
+    const text = cardSearch.get(card.dataset.name) ?? '';
+    const hit = inCategory(card.dataset.name ?? '', cardCat) && (!q || text.includes(q));
     card.hidden = !hit;
     if (hit) shown++;
   }
@@ -60,11 +65,8 @@ function apply() {
   for (const link of $$('.cmp-sidebar-link[data-name]')) {
     const linkName = link.dataset.name ?? '';
     const linkCat = link.dataset.cat ?? '';
-    // The card, not the link: sidebar links carry the same data-name, come first
-    // in the page, and have no data-search (title, description, category).
-    const card = $(`.cmp-card[data-name="${CSS.escape(linkName)}"]`);
-    const cardSearch = card?.dataset.search ?? linkName;
-    const hit = inCategory(linkName, linkCat) && (!q || cardSearch.includes(q));
+    const text = cardSearch.get(linkName) ?? linkName;
+    const hit = inCategory(linkName, linkCat) && (!q || text.includes(q));
     (link.parentElement as HTMLElement).hidden = !hit;
   }
 
@@ -229,7 +231,7 @@ for (const button of $$('[data-open]')) {
 function playItem(name: string) {
   const card = $(`#cmp-${CSS.escape(name)}`);
   const title = card?.querySelector('.cmp-title')?.textContent ?? name;
-  const src = card?.querySelector<HTMLElement>('[data-play]')?.dataset.src;
+  const src = card?.querySelector<HTMLVideoElement>('[data-preview]')?.getAttribute('src');
   if (!src) return;
   playVideo({
     src,

@@ -267,14 +267,12 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
                         id={`cmp-${item.name}`}
                         data-name={item.name}
                         data-cat={item.category}
-                        data-search={`${item.title} ${item.description} ${item.category}`.toLowerCase()}
                       >
                         <div class="cmp-card-inner">
                           <button
                             type="button"
                             class="cmp-open"
                             data-play={item.name}
-                            data-src={videoUrl(item.name)}
                             aria-label={`Play ${item.title}`}
                           >
                             <span class="cmp-media">
@@ -360,7 +358,7 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
       <button type="button" class="pill pill-secondary cmp-d-play" id="cmp-d-play">Play clip</button>
       <button type="button" class="cmp-d-close" id="cmp-d-close" aria-label="Close dialog">✕</button>
     </div>
-    <div class="cmp-d-body" data-lenis-prevent>
+    <div class="cmp-d-body">
       <p id="cmp-d-desc" class="cmp-d-desc"></p>
       
       <div class="cmp-install-box">

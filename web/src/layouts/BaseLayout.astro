@@ -1,6 +1,6 @@
 ---
 // Document shell shared by every page: head, favicons, link previews (Open Graph and
-// Twitter cards), global styles, smooth scroll.
+// Twitter cards), global styles and navigation hints.
 import '../styles/global.css';
 import '../styles/polish.css';
 import ogImage from '../assets/og-image.jpg';
@@ -48,7 +48,16 @@ const image = Astro.props.image ?? new URL(ogImage.src, Astro.site).href;
     <!-- Logo splash (SiteSplash): only on the first page of a browser session, never when moving
          between pages (owner's instruction, 2026-11-19). Never under reduced motion or for
          automated browsers, and always cleared after 5 s whatever happens. -->
-    <script is:inline>(function(){var d=document.documentElement;try{if(sessionStorage.getItem("kuchi-splash"))return;sessionStorage.setItem("kuchi-splash","1")}catch(e){return}if(navigator.webdriver||matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.dataset.splash="1";setTimeout(function(){delete d.dataset.splash},5000)})();</script>
+    <script is:inline>(function(){if(document.prerendering)return;var d=document.documentElement;try{if(sessionStorage.getItem("kuchi-splash"))return;sessionStorage.setItem("kuchi-splash","1")}catch(e){return}if(navigator.webdriver||matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.dataset.splash="1";setTimeout(function(){delete d.dataset.splash},5000)})();</script>
+    <script type="speculationrules" is:inline set:html={JSON.stringify({
+      prerender: [{
+        where: { and: [
+          { href_matches: ['/agents', '/blog'] },
+          { selector_matches: '.site-nav-link:not([aria-current], [download], [target], [rel~="external"])' },
+        ] },
+        eagerness: 'moderate',
+      }],
+    })} />
     <meta name="description" content={description}>
     <title>{title}</title>
     <link rel="canonical" href={canonical}>
@@ -78,9 +87,8 @@ const image = Astro.props.image ?? new URL(ogImage.src, Astro.site).href;
     <SiteSplash />
     <slot />
     <script>
-      import { initSmoothScroll } from '../scripts/motion';
       import '../scripts/polish';
-      initSmoothScroll();
+      import '../scripts/nav-press';
     </script>
   </body>
 </html>

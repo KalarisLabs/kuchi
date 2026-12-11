@@ -24,7 +24,6 @@ export default function SourceCode({ code, filename, language = 'tsx', maxHeight
       accent={ACCENT}
       style={{ maxHeight }}
       // The page scrolls with Lenis; this lets the code area scroll on its own.
-      data-lenis-prevent=""
     />
   );
 }

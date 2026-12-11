@@ -15,7 +15,7 @@
 // instruction, 2026-11-19; it replaces the 2026-11-14 "no colour behind the wordmark"
 // rule). The footer does not state the number of videos (owner's instruction, 2026-11-14). The Kalaris Labs wordmark is the production white file (for dark
 // backgrounds) from kalarislabs.com/brand; never rebuild it in live text.
-import wordmarkWhite from '../assets/kalaris-wordmark-white.png';
+import wordmarkWhite from '../assets/kalaris-wordmark-white.webp';
 import HeroBackground from './HeroBackground.jsx';
 import AskAI from './AskAI.astro';
 import { useCases, useCasePath } from '../lib/use-cases';
@@ -87,7 +87,7 @@ const columns: { title: string; links: FooterLink[] }[] = [
     </div>
     <AskAI />
     <div class="footer-base">
-      <p class="footer-legal">© {year} <a class="footer-maker" href="https://kalarislabs.com" target="_blank" rel="noopener" aria-label="Kalaris Labs"><img src={wordmarkWhite.src} width="1200" height="400" alt="" aria-hidden="true"></a></p>
+      <p class="footer-legal">© {year} <a class="footer-maker" href="https://kalarislabs.com" target="_blank" rel="noopener" aria-label="Kalaris Labs"><img src={wordmarkWhite.src} width="600" height="200" alt="" aria-hidden="true"></a></p>
       <a class="footer-to-top" href="#" data-footer-top>Back to top <span aria-hidden="true">↑</span></a>
     </div>
     <div class="footer-mark" aria-hidden="true">
@@ -195,16 +195,14 @@ const columns: { title: string; links: FooterLink[] }[] = [
 </style>
 
 <script>
-  import { getLenis, loadGsap, prefersReducedMotion } from '../scripts/motion';
+  import { loadGsap, prefersReducedMotion } from '../scripts/motion';
   import { mountAsciiWordmark } from '../scripts/ascii-wordmark';
 
   const footer = document.querySelector<HTMLElement>('[data-footer]');
   if (footer) {
     footer.querySelector('[data-footer-top]')?.addEventListener('click', (event) => {
       event.preventDefault();
-      const lenis = getLenis();
-      if (lenis) lenis.scrollTo(0);
-      else window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+      window.scrollTo({ top: 0 });
     });
 
     // The ASCII wordmark. Its progress is read from its position each time it draws:

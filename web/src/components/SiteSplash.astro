@@ -9,8 +9,8 @@
 // never under reduced motion or for automated browsers) and clears it after 5 s whatever
 // happens, so a failed script can never leave the page covered. A click or Esc skips it.
 // The glass (WebGL + React) is loaded only when the splash plays.
-import wordmarkBlack from '../assets/kalaris-wordmark-black.png';
-import wordmarkWhite from '../assets/kalaris-wordmark-white.png';
+import wordmarkBlack from '../assets/kalaris-wordmark-black.webp';
+import wordmarkWhite from '../assets/kalaris-wordmark-white.webp';
 ---
 <div class="site-splash" data-site-splash aria-hidden="true">
   <div class="site-splash-stage" data-splash-stage></div>
@@ -18,8 +18,8 @@ import wordmarkWhite from '../assets/kalaris-wordmark-white.png';
   <div class="site-splash-lockup">
     <span class="site-splash-name" data-text="Kuchi"></span>
     <span class="site-splash-by" data-text="BY"></span>
-    <img class="site-splash-wordmark site-splash-wordmark-light" src={wordmarkBlack.src} width="1200" height="400" alt="">
-    <img class="site-splash-wordmark site-splash-wordmark-dark" src={wordmarkWhite.src} width="1200" height="400" alt="">
+    <img class="site-splash-wordmark site-splash-wordmark-light" src={wordmarkBlack.src} width="600" height="200" alt="">
+    <img class="site-splash-wordmark site-splash-wordmark-dark" src={wordmarkWhite.src} width="600" height="200" alt="">
   </div>
 </div>
 

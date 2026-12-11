@@ -35,7 +35,7 @@ function card(video) {
   const v = video;
   return `<article class="video-card">
     <div class="thumb inline-player">
-      <video playsinline preload="none" data-reference-id="${v.id}" data-surface="grid" poster="${escapeHTML(safeUrl(v.poster))}" aria-hidden="true" tabindex="-1"></video>
+      <img class="video-poster" src="${escapeHTML(safeUrl(v.poster))}" alt="" width="320" height="200" loading="lazy" decoding="async">
       <button class="inline-play play-icon" data-play-ref="${v.id}" data-surface="grid" aria-label="Play ${escapeHTML(v.title)}">▶</button>
       ${v.excerpt ? '<span class="excerpt-label">Excerpt</span>' : ''}<span class="timecode">${timecode(v.clipSeconds)}</span>
     </div>

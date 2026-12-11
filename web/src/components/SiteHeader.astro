@@ -2,8 +2,8 @@
 // Masthead: the Kuchi lockup ("Kuchi by Kalaris Labs"), the navigation, search and the theme toggle,
 // each its own floating glass pill (no bar behind them; styles below).
 // Brand lockups are production assets from kalarislabs.com/brand.
-import wordmarkBlack from '../assets/kalaris-wordmark-black.png';
-import wordmarkWhite from '../assets/kalaris-wordmark-white.png';
+import wordmarkBlack from '../assets/kalaris-wordmark-black.webp';
+import wordmarkWhite from '../assets/kalaris-wordmark-white.webp';
 import { KuchiPlayer } from './KuchiPlayer';
 import CommandPalette from './CommandPalette.astro';
 import LaunchBanner from './LaunchBanner.astro';
@@ -26,31 +26,31 @@ const isBlog = pathname === '/blog' || pathname.startsWith('/blog/') || pathname
 <LaunchBanner />
 <header class="masthead site-header" data-site-header data-site-page={isComponents ? "components" : isVideos ? "launch-videos" : "home"}>
   <div class="brand">
-    <a class="logo" href="/" aria-label="Kuchi by Kalaris Labs, home">
+    <a class="logo" href="/" data-astro-prefetch={pathname === '/' ? 'false' : 'viewport'} aria-label="Kuchi by Kalaris Labs, home">
       <img class="logo-mark" src="/favicon.svg" width="24" height="24" alt="" aria-hidden="true">
       <span class="logo-name">Kuchi</span>
       <span class="logo-by" aria-hidden="true">by</span>
-      <img class="logo-wordmark logo-wordmark-light" src={wordmarkBlack.src} width="1200" height="400" alt="" aria-hidden="true">
-      <img class="logo-wordmark logo-wordmark-dark" src={wordmarkWhite.src} width="1200" height="400" alt="" aria-hidden="true">
+      <img class="logo-wordmark logo-wordmark-light" src={wordmarkBlack.src} width="600" height="200" alt="" aria-hidden="true">
+      <img class="logo-wordmark logo-wordmark-dark" src={wordmarkWhite.src} width="600" height="200" alt="" aria-hidden="true">
     </a>
   </div>
 
   <nav class="site-nav" aria-label="Primary navigation">
-    <a href="/videos" class:list={['site-nav-link', { active: isVideos }]} aria-current={isVideos ? 'page' : undefined}>
+    <a href="/videos" data-astro-prefetch={isVideos ? 'false' : 'viewport'} class:list={['site-nav-link', { active: isVideos }]} aria-current={isVideos ? 'page' : undefined}>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="15" height="14" rx="2.5"/><path d="m17.5 10 4-2.5v9l-4-2.5"/><path d="m8.5 9.5 4 2.5-4 2.5z" fill="currentColor" stroke="none"/></svg>
       <span class="site-nav-label">Videos</span>
       <span class="site-nav-badge" aria-label={`${videos.length} videos`}>{videos.length}</span>
     </a>
-    <a href="/components" class:list={['site-nav-link', { active: isComponents }]} aria-current={isComponents ? 'page' : undefined}>
+    <a href="/components" data-astro-prefetch={isComponents ? 'false' : 'viewport'} class:list={['site-nav-link', { active: isComponents }]} aria-current={isComponents ? 'page' : undefined}>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="3.75"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><path d="M17.25 13.5v7.5M13.5 17.25H21"/></svg>
       <span class="site-nav-label">Components</span>
       <span class="site-nav-badge" aria-label={`${components.length} components`}>{components.length}</span>
     </a>
-    <a href="/agents" class:list={['site-nav-link', { active: isAgents }]} aria-current={isAgents ? 'page' : undefined}>
+    <a href="/agents" data-astro-prefetch={isAgents ? 'false' : 'viewport'} class:list={['site-nav-link', { active: isAgents }]} aria-current={isAgents ? 'page' : undefined}>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7.5 10 3 2.5-3 2.5"/><path d="M13 15h3.5"/></svg>
       <span class="site-nav-label">Agents</span>
     </a>
-    <a href="/blog" class:list={['site-nav-link', { active: isBlog }]} aria-current={isBlog ? 'page' : undefined}>
+    <a href="/blog" data-astro-prefetch={isBlog ? 'false' : 'viewport'} class:list={['site-nav-link', { active: isBlog }]} aria-current={isBlog ? 'page' : undefined}>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20z"/><path d="M14 3.5V8h4"/><path d="M9 12.5h6M9 16h4"/></svg>
       <span class="site-nav-label">Blog</span>
     </a>

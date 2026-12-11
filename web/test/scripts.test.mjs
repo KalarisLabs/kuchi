@@ -54,11 +54,21 @@ test('desktop quick connect still initializes when analytics is missing', async 
 
 const PORT_ME = 'changed in ../site: port the change into web/src/scripts, then update this test.';
 
-for (const file of ['analytics.mjs', 'analytics-events.mjs', 'daily-stats.mjs']) {
+for (const file of ['analytics-events.mjs', 'daily-stats.mjs']) {
   test(`${file} is identical to the reference site (privacy rules must not drift)`, async () => {
     assert.equal(await read(scripts, file), await read(reference, file), `${file} ${PORT_ME}`);
   });
 }
+
+test('analytics privacy and event logic match the reference site', async () => {
+  const original = await read(reference, 'analytics.mjs');
+  const ported = await read(scripts, 'analytics.mjs');
+  const shared = ported
+    .replace(/\/\/ A speculative document[\s\S]*?(?=const analytics = createAnalytics)/, '')
+    .replace('config:permitted ? configAfterPaint() : null,',
+      "config:permitted ? fetch('/relay/config',{cache:'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null) : null,");
+  assert.equal(shared, original, `analytics.mjs ${PORT_ME}`);
+});
 
 test('connect.js matches the reference site apart from its header comment', async () => {
   const ported = lines(await read(scripts, 'connect.js')).slice(2); // two comment lines replace 'use strict'

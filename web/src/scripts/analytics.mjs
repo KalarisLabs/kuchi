@@ -70,10 +70,29 @@ const browser = typeof window !== 'undefined';
 const privacy = browser ? {globalPrivacyControl:navigator.globalPrivacyControl,doNotTrack:navigator.doNotTrack} : {};
 const preference = () => { try { return readPreference(window.localStorage); } catch { return 'on'; } };
 const permitted = browser && analyticsAllowed(privacy,preference());
+// A speculative document must never initialize analytics until a user opens it.
+function configAfterPaint() {
+  const activated = document.prerendering
+    ? new Promise(resolve => document.addEventListener('prerenderingchange', resolve, {once:true}))
+    : Promise.resolve();
+  return activated.then(() => new Promise(resolve => {
+    const whenIdle = () => {
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(resolve, {timeout:1500});
+      } else {
+        window.setTimeout(resolve, 0);
+      }
+    };
+    if (document.readyState === 'complete') whenIdle();
+    else window.addEventListener('load', whenIdle, {once:true});
+  })).then(() => analyticsAllowed(privacy,preference())
+    ? fetch('/relay/config',{cache:'no-store'}).then(r => r.ok ? r.json() : null)
+    : null).catch(() => null);
+}
 const analytics = createAnalytics({
   privacy,
   preference,
-  config:permitted ? fetch('/relay/config',{cache:'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null) : null,
+  config:permitted ? configAfterPaint() : null,
   isTest:browser && (new URLSearchParams(location.search).get('analytics_test') === '1' || ['localhost','127.0.0.1'].includes(location.hostname)),
   loadScript:src => new Promise((resolve,reject) => {
     const script = document.createElement('script');

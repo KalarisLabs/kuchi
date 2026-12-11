@@ -18,9 +18,8 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
 
-  // Every internal link is fetched on hover (or touch start), so moving between pages
-  // feels instant. The pages are prerendered static files, so this is cheap.
-  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
+  // Scope viewport prefetch to primary navigation. Galleries can have hundreds of links.
+  prefetch: { defaultStrategy: 'viewport' },
 
   integrations: [react(), cacheHeaders()],
 });

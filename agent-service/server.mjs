@@ -695,6 +695,9 @@ function repairCalls(server, schemas) {
     const result = await call({...request, params:{...request.params, arguments:args}}, extra);
     if (!Array.isArray(result?.content)) return result;
     const shown = notes.slice(0, MAX_NOTES).join('; ') + (notes.length > MAX_NOTES ? `; and ${notes.length - MAX_NOTES} more` : '');
+    // When the repaired call still fails, the notes explain the error (a field
+    // dropped here is reported missing there), so they lead.
+    if (result.isError) return {...result, content:[{type:'text', text:`Kuchi adjusted this call's arguments before checking them, and the call still failed. Adjustments: ${shown}.`}, ...result.content]};
     return {...result, content:[...result.content, {type:'text', text:`Kuchi adjusted this call's arguments to fit the tool's schema: ${shown}.`}]};
   });
 }

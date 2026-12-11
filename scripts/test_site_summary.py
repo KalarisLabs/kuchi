@@ -3,7 +3,7 @@ import re
 import unittest
 from site_summary import compact, render_summary
 
-TEMPLATE = (Path(__file__).resolve().parent.parent / 'site/index.html').read_text()
+TEMPLATE = (Path(__file__).resolve().parent.parent / 'site/index.html').read_text(encoding='utf-8')
 
 
 class SiteSummaryTests(unittest.TestCase):

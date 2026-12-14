@@ -35,6 +35,8 @@ export const getStaticPaths = (() =>
 
 export const GET: APIRoute = ({ props }) => {
   const { item } = props as { item: (typeof items)[number] };
+  const remotion = (item.framework ?? 'remotion') === 'remotion';
+  const docs = remotion ? (HAS_MODE.test(source(item.files[0].vendored)) ? NOTE + MODE_NOTE : NOTE) : 'HTML motion composition. Serve the installed files over local HTTP and customize the declared source variables. Retain the bundled licence and notices.';
   const body = {
     $schema: 'https://ui.shadcn.com/schema/registry-item.json',
     name: item.name,
@@ -42,7 +44,10 @@ export const GET: APIRoute = ({ props }) => {
     title: item.title,
     description: item.description,
     dependencies: item.dependencies,
-    docs: HAS_MODE.test(source(item.files[0].vendored)) ? NOTE + MODE_NOTE : NOTE,
+    docs,
+    meta: { source:item.source ?? 'kuchi', sourceRepo:item.sourceRepo, sourceRevision:item.sourceRevision, license:item.license ?? 'MIT', framework:item.framework ?? 'remotion', editorCompatible:Boolean(item.editorCompatible), previewPoster:item.previewPoster, previewVideo:item.previewVideo },
+    ...(item.cssVars ? {cssVars:item.cssVars} : {}),
+    ...(item.css ? {css:item.css} : {}),
     ...(item.devDependencies.length ? { devDependencies: item.devDependencies } : {}),
     ...(item.registryDependencies.length
       ? { registryDependencies: item.registryDependencies.map((dep) => (KUCHI.has(dep) ? `${SITE}/r/${dep}.json` : dep)) }

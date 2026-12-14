@@ -1,0 +1,26 @@
+{
+  "AbubakrChan/product-launch-motion": {
+    "commit": "edbfb105382f21507bad895d8b5f6e0faa67487c"
+  },
+  "shadcn-labs/snapcn": {
+    "commit": "b5fb3ba23065074820dacd9278b7ea51e57ac1a9"
+  },
+  "Remocn/remocn": {
+    "commit": "dcb684f238c6217c7e6e6e96195d1b25def9a998"
+  },
+  "nexu-io/openmotion": {
+    "commit": "e71c2b6c21e99085bcd6e338b6f3af7a5b37a18c"
+  },
+  "motionvideohq/motionvideo.xyz": {
+    "commit": "d3ade9bed7caba74f224e227a59dcdfa894d032f"
+  },
+  "remotion-dev/skills": {
+    "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd"
+  },
+  "anthropics/skills": {
+    "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0"
+  },
+  "vercel-labs/agent-skills": {
+    "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97"
+  }
+}

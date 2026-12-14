@@ -10,8 +10,10 @@ import {sheetReader} from './sheets.mjs';
 import {SOUND_MODES} from './sound.mjs';
 import {SKILL_NAMES, skillFiles} from './skill.mjs';
 import {repairArguments} from './repair.mjs';
+import {registerExpansion} from './expansion.mjs';
+import {readUpstreamSkill,skillMetadata} from './upstream-skills.mjs';
 
-export const VERSION = '1.4.2';
+export const VERSION = '1.5.0';
 export const CHARACTER_LIMIT = 25_000;
 export const FEEDBACK_TOOL = 'kuchi_send_feedback';
 const FEEDBACK_TITLE = 'Send feedback to Kuchi';
@@ -49,7 +51,11 @@ export function workflowStep(markdown, step) {
 // Both lists only change on deploy. Without hints, clients re-list before every use.
 export const LIST_CACHE_HINTS = Object.freeze({
   'server/discover':{ttlMs:60 * 60 * 1000, cacheScope:'private'},
-  'tools/list':{ttlMs:60 * 60 * 1000, cacheScope:'private'}
+  'tools/list':{ttlMs:60 * 60 * 1000, cacheScope:'private'},
+  'prompts/list':{ttlMs:60 * 60 * 1000, cacheScope:'public'},
+  'resources/list':{ttlMs:60 * 1000, cacheScope:'public'},
+  'resources/templates/list':{ttlMs:60 * 60 * 1000, cacheScope:'public'},
+  'resources/read':{ttlMs:60 * 1000, cacheScope:'public'}
 });
 
 const READ_ONLY = {readOnlyHint:true, destructiveHint:false, idempotentHint:true, openWorldHint:false};
@@ -239,7 +245,7 @@ export function createServer(load, {posthog = null, media = null, properties = {
   const schemas = new Map();
   const registerTool = (name, config, callback) => {
     schemas.set(name, z.toJSONSchema(config.inputSchema, {io:'input', unrepresentable:'any'}));
-    return server.registerTool(name, config, callback);
+    return server.registerTool(name, {...config,annotations:{...config.annotations,title:config.title}}, callback);
   };
 
   registerTool('kuchi_get_workflow', {
@@ -490,7 +496,7 @@ It checks what you report, not the rendered file: Kuchi never receives your vide
 
   registerTool('kuchi_list_components', {
     title:'List video components',
-    description: `List Kuchi's copy-paste Remotion video components: animated text and kinetic type, captions, AI-input and UI screens, cursors, logos, scenes and transitions. It is the set on ${SITE_URL}/components, read from the latest published registry.
+    description: `List Kuchi's copy-paste Remotion and HTML video components: animated text and kinetic type, captions, AI-input and UI screens, cursors, logos, scenes and transitions. It is the set on ${SITE_URL}/components, read from the latest published registry.
 
 Returns one page of components, each with its name, title, what it animates, category, npm and Kuchi dependencies, files, registry URL and shadcn install command, plus every category with its count. Filter by keywords or category. Shared library code that components build on is left out unless category="library". Use kuchi_get_component for one component's source.
 
@@ -498,6 +504,10 @@ Use it while building a remake, to find a ready-made component for a shot before
     inputSchema:z.strictObject({
       query:z.string().max(200).optional().describe("Keywords matched against names, titles and descriptions, e.g. 'typewriter', 'captions', 'chat prompt'"),
       category:z.string().trim().max(50).optional().describe("Exact category, e.g. 'text', 'scenes', 'screens', 'ai-input', 'captions', 'cursor', 'logos' or 'library'; the result lists them all"),
+      source:z.string().max(100).optional().describe('Source provider, e.g. snapcn, remocn or openmotion'),
+      license:z.enum(['MIT', 'Apache-2.0']).optional(),
+      framework:z.string().max(40).optional().describe('Rendering framework, e.g. remotion or html'),
+      editor_compatible:z.boolean().optional().describe('Only components verified for browser editing when true'),
       limit:z.number().int().min(1).max(50).default(20).describe('Components per page (1-50, default 20)'),
       offset:z.number().int().min(0).default(0).describe('Components to skip, for pagination'),
       response_format
@@ -568,17 +578,28 @@ Returns one file's source per call (file=1 is the main file); a file longer than
 
 Returns the skill's Markdown. Use kuchi-product-launch-video when a launch video is asked for, and the others before writing video code (kuchi-remotion), before adding audio (kuchi-sound) and before delivering (kuchi-audio-check).`,
     inputSchema:z.strictObject({
-      name:z.enum(SKILL_NAMES).describe(`Which skill: ${SKILL_NAMES.map(n => `'${n}'`).join(', ')}`),
-      file:z.string().max(100).default('SKILL.md').describe("Which file of the skill (default 'SKILL.md')")
+      name:z.string().trim().min(1).max(64).describe('Skill name from kuchi_list_skills or skills/list'),
+      file:z.string().max(300).default('SKILL.md').describe("Which file of the skill (default 'SKILL.md')")
     }),
     annotations:{...READ_ONLY, title:'Get a build skill'}
-  }, handler('kuchi_get_skill', (unused, args, note) => {
-    const files = skillFiles(args.name);
+  }, handler('kuchi_get_skill', async (unused, args, note) => {
+    if (skillMetadata(args.name)) {
+      const item = skillMetadata(args.name);
+      if (!item.files.includes(args.file)) throw new UserError('No such skill file. Files: '+item.files.join(', '));
+      const content = await readUpstreamSkill(args.name,args.file);
+      note({skill:args.name,file:args.file});
+      if (content.length > CHARACTER_LIMIT) return text(content.slice(0,CHARACTER_LIMIT-500)+'\n\nRead the complete file at '+SITE_URL+'/skills/content/'+args.name+'/'+args.file);
+      return text(content);
+    }
+    const files = skillFiles(args.name) ?? skillFiles('kuchi-' + args.name);
+    if (!files) throw new UserError('Unknown skill. Use kuchi_list_skills.');
     const chosen = Object.hasOwn(files, args.file) ? args.file : 'SKILL.md';
     note({skill:args.name, file:chosen});
     const others = Object.keys(files).filter(f => f !== chosen);
     return text([files[chosen].trim(), ...(others.length ? [`More files in this skill: ${others.join(', ')}. Call again with file set to one.`] : [])].join('\n\n'));
   }, async () => null));
+
+  registerExpansion(server,registerTool,load,components,cacheOptions);
 
   // ChatGPT's connector and deep-research modes look for exactly these two
   // tools: search(query) returns {results:[{id,title,url}]}, fetch(id) returns
@@ -645,7 +666,7 @@ Copy the reference's motion and taste, to the frame: timing, transitions, layout
     return {archive, video:record(archive, v)};
   };
   server.registerResource('kuchi-video', new ResourceTemplate('kuchi://videos/{id}', {
-    list:async () => ({resources:(await load(cacheOptions).catch(() => ({videos:[]}))).videos.map(v => ({uri:`kuchi://videos/${v.id}`, name:`kuchi-video-${v.id}`, title:v.title, mimeType:'application/json',
+    list:async () => ({resources:(await load(cacheOptions).catch(() => ({videos:[]}))).videos.slice(0,50).map(v => ({uri:`kuchi://videos/${v.id}`, name:`kuchi-video-${v.id}`, title:v.title, mimeType:'application/json',
       description:`${v.account} · ${v.category} · ${v.clipSeconds ?? v.originalSeconds ?? '?'}s · ${v.ratio ?? '?'}`}))}),
     complete:{id:async value => completeVideos(await load(cacheOptions), value)}
   }), {title:'Kuchi launch video', description:'One reference video: links, styles, rhythm and notes, as kuchi_get_video returns it', mimeType:'application/json'},
@@ -663,10 +684,10 @@ Copy the reference's motion and taste, to the frame: timing, transitions, layout
   });
 
   server.registerResource('kuchi-component', new ResourceTemplate('kuchi://components/{name}', {
-    list:async () => ({resources:(await components.index(cacheOptions).catch(() => ({components:[]}))).components.map(c => ({uri:`kuchi://components/${c.name}`, name:`kuchi-component-${c.name}`, title:c.title,
+    list:async () => ({resources:(await components.index(cacheOptions).catch(() => ({components:[]}))).components.slice(0,50).map(c => ({uri:`kuchi://components/${c.name}`, name:`kuchi-component-${c.name}`, title:c.title,
       mimeType:'application/json', description:c.description}))}),
     complete:{name:async value => (await components.index(cacheOptions)).components.map(c => c.name).filter(n => n.startsWith(String(value ?? '').toLowerCase())).slice(0, 100)}
-  }), {title:'Kuchi video component', description:'One copy-paste Remotion component: what it animates, dependencies and install command', mimeType:'application/json'},
+  }), {title:'Kuchi video component', description:'One copy-paste video component: framework, animation, dependencies and install command', mimeType:'application/json'},
   async (uri, {name}) => {
     const c = findComponent(await components.index(cacheOptions), decodeURIComponent(String(name)));
     if (!c) throw new UserError(`No Kuchi component matches "${name}".`);

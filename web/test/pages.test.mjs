@@ -46,23 +46,12 @@ test('every element id the scripts look up is rendered by the Astro components',
   }
 });
 
-test('the hero shows real usage (agents connected, site visits), not collection totals', async () => {
-  const { USAGE_BASELINE, readUsage, atLeastBaseline, USAGE_QUERY } = await import(new URL('src/lib/usage.js', web));
-  const hero = index.match(/<p class="intro-stats[\s\S]*?<\/p>/)?.[0] ?? '';
-  for (const [name, label] of [['agents', 'agents connected'], ['visits', 'site visits']]) {
-    const value = USAGE_BASELINE[name];
-    assert.match(hero, new RegExp(`data-count="${name}" data-value="${value}">${value.toLocaleString('en-US')}</strong> ${label}`));
-  }
-  assert.doesNotMatch(hero, /impressions|new every day|total-videos/);
-  // The live query reads PostHog with a server-side secret; the route is not under /relay (AGENTS.md).
-  assert.doesNotMatch(await read(web, 'src/pages/stats.json.ts'),/POSTHOG_PERSONAL_API_KEY\s*[:=]\s*['"]/);
-  assert.match(USAGE_QUERY, /\$mcp_initialize/);
-  assert.deepEqual(readUsage({ results: [[500, 1200]] }), { agents: 500, visits: 1200 });
-  assert.equal(readUsage({ results: [['x', 1]] }), null);
-  assert.equal(readUsage({ error: 'denied' }), null);
-  // Totals never fall below the baseline the page was built with.
-  assert.deepEqual(atLeastBaseline({ agents: 1, visits: 1 }), { agents: USAGE_BASELINE.agents, visits: USAGE_BASELINE.visits });
-  assert.deepEqual(atLeastBaseline(null), { agents: USAGE_BASELINE.agents, visits: USAGE_BASELINE.visits });
+test('the hero links to components and omits the removed usage counter', () => {
+  assert.doesNotMatch(index, /data-usage|agents connected|site visits, and counting/);
+  assert.match(index, /href="\/components">Browse components/);
+  assert.doesNotMatch(index, /Demo ·|data-demo-count/);
+  assert.match(index, /data-online-count/);
+  assert.match(index, /TiltedGridHero/);
 });
 
 test('the collection on /videos keeps the structure and copy of the reference page', async () => {
@@ -294,44 +283,47 @@ test('the sitemap lists every page and robots.txt points to it', async () => {
   assert.match(await read(dist, 'robots.txt'), /^Sitemap: https:\/\/kuchi\.kalarislabs\.com\/sitemap\.xml$/m);
 });
 
-test('the components page and registry ship clean: free items only, no source named', async () => {
+test('the catalog is paginated and records redistributable source provenance', async () => {
   const html = await read(dist, 'components.html');
   assert.match(html, /<h1[^>]*>Video components<\/h1>/);
+  assert.equal((html.match(/class="cmp-card"/g) ?? []).length, 24, 'initial HTML should contain 24 cards');
+  for (const id of ['cmp-source','cmp-license','cmp-framework','cmp-editor','cmp-more']) assert.ok(html.includes(`id="${id}"`), id);
   const registry = JSON.parse(await read(dist, 'r/registry.json'));
-  assert.ok(registry.items.length >= 100, 'registry lost components');
-  const licenceLine = /Portions Copyright \(c\) 2026 Sri Nath \(snap-cn\)\. MIT License\. See THIRD_PARTY_LICENSES\./g;
-  const licenceLine2 = /Portions Copyright \(c\) 2026 Remocn\. MIT License\. See THIRD_PARTY_LICENSES\./g;
+  assert.ok(registry.items.length > 1000, 'upstream catalogs missing');
+  for (const source of ['snapcn','remocn','openmotion']) assert.ok(registry.items.some(i => i.meta?.source === source), source);
+  const names = new Set(registry.items.map(i => i.name));
+  assert.equal(names.size, registry.items.length, 'duplicate registry identifiers');
   for (const item of registry.items) {
-    const raw = await read(dist, `r/${item.name}.json`);
-    const body = JSON.parse(raw);
-    assert.ok(body.files.every((f) => f.content && f.content.length > 20), `${item.name} has an empty file (a Pro stub?)`);
-    const stripped = raw.replace(licenceLine, '').replace(licenceLine2, '');
-    assert.ok(!/snap-?cn|remocn/i.test(stripped), `r/${item.name}.json names an upstream project`);
-    assert.ok(!raw.includes('media.snap'), `r/${item.name}.json hotlinks the upstream media host`);
+    const body = JSON.parse(await read(dist, `r/${item.name}.json`));
+    assert.ok(body.files.every(f => typeof f.content === 'string' && f.content.trim().length > 0), `${item.name}: empty source`);
+    assert.ok(['MIT','Apache-2.0'].includes(body.meta.license), `${item.name}: license`);
+    if (item.meta.source !== 'kuchi') {
+      assert.match(item.meta.sourceRevision, /^[a-f0-9]{40}$/);
+      assert.ok(body.files.some(f => f.target.includes('LICENSE')), `${item.name}: installable attribution`);
+    }
+    for (const dep of item.registryDependencies ?? []) {
+      const local = dep.match(/^https:\/\/kuchi\.kalarislabs\.com\/r\/(.+)\.json$/)?.[1];
+      if (local) assert.ok(names.has(local), `${item.name}: unresolved dependency ${local}`);
+    }
   }
-  assert.ok(!/snap-?cn|remocn/i.test(html), 'components.html names an upstream project');
-  assert.ok(!/snap-?cn|remocn/i.test(await read(dist, 'r/registry.json')), 'r/registry.json names an upstream project');
 });
 
-test('every component has an indexable page: canonical, preview image, JSON-LD, sitemap entry, no source named', async () => {
+test('every component has an indexable page with accurate preview metadata and attribution', async () => {
   const registry = JSON.parse(await read(dist, 'r/registry.json'));
   const sitemap = await read(dist, 'sitemap.xml');
-  // Shared library items install with the components that need them; pulsing-border needs children to show anything.
-  const pages = registry.items.filter((item) => !item.categories?.includes('library') && item.name !== 'pulsing-border');
-  assert.ok(pages.length >= 100, 'component pages missing');
+  const pages = registry.items.filter(item => !item.categories?.includes('library') && item.name !== 'pulsing-border');
+  assert.ok(pages.length > 1000, 'component pages missing');
   for (const item of pages) {
     const html = await read(dist, `components/${item.name}.html`);
     const url = `https://kuchi.kalarislabs.com/components/${item.name}`;
     assert.ok(html.includes(`<link rel="canonical" href="${url}">`), `${item.name}: canonical`);
-    // Owner decision 2026-11-19: component pages share the Kuchi link-preview card.
-    assert.match(html, /<meta property="og:image" content="https:\/\/kuchi\.kalarislabs\.com\/_astro\/og-image\.[\w-]+\.jpg">/, `${item.name}: og:image`);
-    const ld = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
-    assert.ok(ld, `${item.name}: JSON-LD`);
-    const types = JSON.parse(ld[1]).map((x) => x['@type']);
-    assert.deepEqual(types, ['SoftwareSourceCode', 'VideoObject', 'BreadcrumbList'], `${item.name}: JSON-LD types`);
-    assert.ok(html.includes(`npx shadcn@latest add https://kuchi.kalarislabs.com/r/${item.name}.json`), `${item.name}: install command`);
-    assert.ok(sitemap.includes(`<loc>${url}</loc>`), `${item.name}: not in the sitemap`);
-    assert.ok(!/snap-?cn|remocn/i.test(html), `components/${item.name}.html names an upstream project`);
+    assert.match(html, /<meta property="og:image" content="https:\/\/kuchi\.kalarislabs\.com\/_astro\/og-image\.[\w-]+\.jpg">/);
+    const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    const hasPreview = item.meta?.source === 'kuchi' || Boolean(item.meta?.previewVideo);
+    assert.deepEqual(graph.map(x => x['@type']), hasPreview ? ['SoftwareSourceCode','VideoObject','BreadcrumbList'] : ['SoftwareSourceCode','BreadcrumbList'], item.name);
+    assert.ok(html.includes(`npx shadcn@latest add https://kuchi.kalarislabs.com/r/${item.name}.json`), item.name);
+    assert.ok(sitemap.includes(`<loc>${url}</loc>`), `${item.name}: sitemap`);
+    assert.ok(html.includes(item.meta.license), `${item.name}: visible license`);
   }
 });
 
@@ -366,13 +358,13 @@ test('the home page shows a handful of the newest videos and links the full coll
   assert.ok(!index.includes('id="collection"'), 'the full collection belongs on /videos');
 });
 
-test('masthead: Videos, Components, Agents and Blog with icons, a search trigger, no #agent anchor', async () => {
+test('masthead: seven primary links with icons, a search trigger, no #agent anchor', async () => {
   for (const file of ['index.html', 'videos.html', 'components.html', 'privacy.html']) {
     const masthead = (await read(dist, file)).match(/<header class="masthead[\s"][\s\S]*?<\/header>/)[0];
     const nav = masthead.match(/<nav class="site-nav"[\s\S]*?<\/nav>/)[0];
-    for (const href of ['/videos', '/components', '/agents', '/blog']) assert.ok(nav.includes(`href="${href}"`), `${file}: nav link ${href}`);
+    for (const href of ['/videos', '/components', '/agents', '/blog', '/skills', '/editor', '/sponsors']) assert.ok(nav.includes(`href="${href}"`), `${file}: nav link ${href}`);
     assert.ok(!/>Agent</.test(nav) && !nav.includes('#agent'), `${file}: the Agent link was removed from the nav`);
-    assert.equal(nav.match(/<svg/g)?.length, 4, `${file}: each nav item has an icon`);
+    assert.equal(nav.match(/<svg/g)?.length, 7, `${file}: each nav item has an icon`);
     assert.ok(!nav.includes('38+'), `${file}: stale component badge`);
     assert.match(masthead, /data-cmdk-open/, `${file}: search trigger`);
     assert.match(masthead, /<dialog id="cmdk"/, `${file}: command palette`);

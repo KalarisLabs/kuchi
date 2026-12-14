@@ -54,6 +54,7 @@ test('the index and components are read from the site registry and validated', a
   assert.deepEqual(urls, [`${SITE}/r/registry.json`]);
   assert.equal(loaded.components.length, 4);
   assert.deepEqual(loaded.components[0], {name:'text-reveal', title:'Text Reveal', description:'Text Reveal animation for launch videos.', category:'text',
+    source:'kuchi',source_repo:null,source_revision:null,license:'MIT',framework:'remotion',editor_compatible:false,preview_poster:null,preview_video:null,
     dependencies:['remotion'], registry_dependencies:['kuchi-ui'], files:['components/kuchi/text-reveal.tsx']});
   const item = await loadItem('text-reveal', fetcher);
   assert.equal(item.files[0].path, 'components/kuchi/text-reveal.tsx');
@@ -129,6 +130,7 @@ test('kuchi_list_components returns names, install commands and categories, with
     assert.equal(page.total, 2);
     assert.deepEqual(page.components[0], {name:'word-captions', title:'Word Captions', description:'TikTok-style animated subtitles.', category:'captions',
       registry_url:`${SITE}/r/word-captions.json`, install:`npx shadcn@latest add ${SITE}/r/word-captions.json`, dependencies:['remotion'], registry_dependencies:['kuchi-ui'],
+      source:'kuchi',source_repo:null,source_revision:null,license:'MIT',framework:'remotion',editor_compatible:false,preview_poster:null,preview_video:null,
       files:['components/kuchi/word-captions.tsx'], page_url:`${SITE}/components#cmp-word-captions`});
     assert.ok(page.categories.some(c => c.value === 'library'));
     const markdown = (await call(client, 'kuchi_list_components', {})).content[0].text;
@@ -192,4 +194,34 @@ test('an unreachable registry is reported as temporary, not as a missing compone
       assert.match(result.content[0].text, /component registry is temporarily unavailable/);
     }
   } finally { console.error = log; await close(); }
+});
+
+
+test('component source cache deduplicates requests and evicts old entries', async () => {
+  const calls = [];
+  const fetcher = async url => {
+    calls.push(url);
+    await new Promise(resolve=>setTimeout(resolve,1));
+    const name = /\/r\/(.+)\.json$/.exec(url)[1];
+    return Response.json({name,files:[{path:name+'.tsx',content:'export {};'}]});
+  };
+  const registry = componentRegistry({fetcher});
+  await Promise.all([registry.item('first'),registry.item('first')]);
+  assert.equal(calls.length,1);
+  for (let i=0;i<12;i++) await registry.item('item-'+i);
+  await registry.item('first');
+  assert.equal(calls.filter(url=>url.endsWith('/first.json')).length,2);
+});
+
+test('component source cache also evicts within its memory budget', async () => {
+  const calls = [];
+  const fetcher = async url => {
+    calls.push(url);
+    const name = /\/r\/(.+)\.json$/.exec(url)[1];
+    return Response.json({name,files:[{path:name+'.tsx',content:'x'.repeat(1600000)}]});
+  };
+  const registry = componentRegistry({fetcher});
+  await registry.item('one'); await registry.item('two'); await registry.item('three');
+  await registry.item('one');
+  assert.equal(calls.length,4);
 });

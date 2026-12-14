@@ -16,6 +16,7 @@
 @import "shadcn/tailwind.css";
 @import "./legacy.css" layer(legacy);
 @source "../";
+@source not "../registry/files";
 
 /* Dark theme: <html data-theme="dark"> (legacy.css redefines the --k-* tokens, which the
    shadcn tokens below follow), so shadcn's dark: classes key off the same attribute. */

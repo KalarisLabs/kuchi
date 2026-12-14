@@ -1,0 +1,1 @@
+Imported through OpenMotion e71c2b6c21e99085bcd6e338b6f3af7a5b37a18c. Registry source from HeyGen HyperFrames 8c799ebd1b673dc2a61a06b0ba4e283c1b42b2f4. Authorship remains recorded in the original source files. OpenMotion maintains six block adaptations. Original notices in source files are retained.

@@ -13,8 +13,8 @@ export const installCommand = name => `npx shadcn@latest add ${registryUrl(name)
 // Shared code other components build on. The CLI installs it with them.
 export const LIBRARY = 'library';
 const NAME = /^[a-z0-9][a-z0-9-]{0,63}$/;
-const LIMITS = {index:1024 * 1024, item:1024 * 1024};
-const MAX_ITEMS = 1000;
+const LIMITS = {index:16 * 1024 * 1024, item:4 * 1024 * 1024};
+const MAX_ITEMS = 10000;
 
 const strings = value => Array.isArray(value) ? value.filter(v => typeof v === 'string') : [];
 // Registry dependencies are listed as full /r/<name>.json URLs; agents get names.
@@ -41,6 +41,10 @@ export async function loadIndex(fetcher = fetch, previous = null) {
     components:items.map(i => ({
       name:i.name, title:i.title, description:i.description,
       category:strings(i.categories)[0] ?? null,
+      source:i.meta?.source ?? i.source ?? 'kuchi', source_repo:i.meta?.sourceRepo ?? i.sourceRepo ?? null,
+      source_revision:i.meta?.sourceRevision ?? i.sourceRevision ?? null, license:i.meta?.license ?? i.license ?? 'MIT',
+      framework:i.meta?.framework ?? i.framework ?? 'remotion', editor_compatible:(i.meta?.editorCompatible ?? i.editorCompatible) === true,
+      preview_poster:i.meta?.previewPoster ?? i.previewPoster ?? null, preview_video:i.meta?.previewVideo ?? i.previewVideo ?? null,
       dependencies:strings(i.dependencies),
       registry_dependencies:strings(i.registryDependencies).map(depName),
       files:(Array.isArray(i.files) ? i.files : []).map(f => f?.target ?? f?.path).filter(p => typeof p === 'string')
@@ -69,12 +73,33 @@ export async function loadItem(name, fetcher = fetch, previous = null) {
 export function componentRegistry({fetcher = (...args) => fetch(...args), now = Date.now} = {}) {
   const index = cachedLoader(previous => loadIndex(fetcher, previous), now);
   const items = new Map();
+  const inFlight = new Map();
+  const byteBudget = 8 * 1024 * 1024;
+  function trim() {
+    let bytes = [...items.values()].reduce((sum,entry)=>sum+entry.bytes,0);
+    for (const [name,entry] of items) {
+      if (items.size <= 12 && bytes <= byteBudget) break;
+      items.delete(name);
+      bytes -= entry.bytes;
+    }
+  }
   return {
     index,
     item:(name, options) => {
-      if (!items.has(name)) items.set(name, cachedLoader(previous => loadItem(name, fetcher, previous), now));
-      return items.get(name)(options);
-    }
+      if (inFlight.has(name)) return inFlight.get(name);
+      let entry = items.get(name);
+      if (entry) items.delete(name);
+      else entry = {load:cachedLoader(previous => loadItem(name, fetcher, previous), now),bytes:0};
+      items.set(name,entry);
+      trim();
+      const operation = Promise.resolve().then(()=>entry.load(options)).then(result=>{
+        entry.bytes = 2 * ((result.docs?.length ?? 0) + result.files.reduce((sum,file)=>sum+file.content.length,0));
+        trim();
+        return result;
+      }).finally(()=>inFlight.delete(name));
+      inFlight.set(name,operation);
+      return operation;
+    },
   };
 }
 
@@ -85,6 +110,10 @@ export function componentRecord(c) {
   return {
     name:c.name, title:c.title, description:c.description, category:c.category,
     registry_url:registryUrl(c.name), install:installCommand(c.name),
+    source:c.source ?? 'kuchi', source_repo:c.source_repo ?? null,
+    source_revision:c.source_revision ?? null, license:c.license ?? 'MIT',
+    framework:c.framework ?? 'remotion', editor_compatible:c.editor_compatible === true,
+    preview_poster:c.preview_poster ?? null, preview_video:c.preview_video ?? null,
     dependencies:c.dependencies, registry_dependencies:c.registry_dependencies, files:c.files,
     page_url:c.category === LIBRARY ? COMPONENTS_PAGE : `${COMPONENTS_PAGE}#cmp-${c.name}`
   };
@@ -102,6 +131,10 @@ export function listComponents(index, args = {}) {
   const category = args.category?.trim().toLowerCase();
   const rows = index.components
     .filter(c => category ? c.category === category : c.category !== LIBRARY)
+    .filter(c => !args.source || c.source === args.source)
+    .filter(c => !args.license || (c.license ?? 'MIT') === args.license)
+    .filter(c => !args.framework || (c.framework ?? 'remotion') === args.framework)
+    .filter(c => args.editor_compatible === undefined || (c.editor_compatible === true) === args.editor_compatible)
     .map((c, order) => {
       const head = new Set(words(`${c.name} ${c.title}`));
       const body = `${c.description} ${c.category ?? ''} ${c.dependencies.join(' ')}`.toLowerCase();
@@ -121,7 +154,7 @@ export function listComponents(index, args = {}) {
 // Accepts a name ("text-reveal"), its registry URL or a components-page link.
 export function findComponent(index, reference) {
   const ref = String(reference).trim().toLowerCase().replace(/[?].*$/, '').replace(/\/$/, '');
-  const name = ref.match(/\/r\/([a-z0-9-]+)\.json$/)?.[1] ?? ref.match(/#cmp-([a-z0-9-]+)$/)?.[1] ?? ref;
+  const name = ref.match(/\/r\/([a-z0-9-]+)\.json$/)?.[1] ?? ref.match(/#cmp-([a-z0-9-]+)$/)?.[1] ?? ref.match(/\/components\/([a-z0-9-]+)$/)?.[1] ?? ref;
   return index.components.find(c => c.name === name) ?? null;
 }
 

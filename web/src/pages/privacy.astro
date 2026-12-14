@@ -56,7 +56,7 @@ const toc = [
   <p>This policy covers the Kuchi website at <code>kuchi.kalarislabs.com</code>, the MCP server at <code>https://kuchi.kalarislabs.com/mcp</code>, the agent files under <code>/agent/</code>, the component registry under <code>/r/</code>, the video and image files served from <code>kuchi-media.kalarislabs.com</code>, and the status page at <code>status.kalarislabs.com</code>. The Kalaris Labs website at kalarislabs.com has its <a href="https://kalarislabs.com/privacy">own privacy policy</a>.</p>
 
   <h2 id="no-accounts">No accounts</h2>
-  <p>Kuchi has no accounts and no sign-in. You can browse the collection, play videos and connect an agent to the MCP server without giving us your name, email address or any other account information. Kuchi does not accept uploads.</p>
+  <p>Kuchi has no accounts and no sign-in. You can browse the collection, play videos and connect an agent to the MCP server without giving us your name, email address or any other account information. Kuchi does not accept editor media uploads to its servers.</p>
 
   <h2 id="your-agent">Your agent and service providers</h2>
   <p>Agents connect to Kuchi’s MCP server without credentials. Its tools return reference videos, their measurements and remake plans. When your agent asks Kuchi to plan or check a remake, it sends details of your product (its name, description, features, on-screen copy and a description of your assets). Kuchi uses them to answer that one request and does not store them or send them to analytics. Your agent provider handles your conversations under its own privacy policy; Kuchi does not receive them.</p>
@@ -75,11 +75,12 @@ const toc = [
       <tr><td>Product details for a remake</td><td>Product name, description, features, on-screen copy, a description of your assets, and your agent’s shot analysis</td><td>Your agent, when it calls <code>kuchi_suggest_templates</code>, <code>kuchi_plan_remake</code> or <code>kuchi_check_remake</code>. Used for that one answer, never stored</td></tr>
       <tr><td>Feedback notes</td><td>The note an agent writes with the feedback tool, <code>kuchi_send_feedback</code></td><td>Your agent, only when it sends feedback</td></tr>
       <tr><td>Email</td><td>Your email address and whatever you choose to write</td><td>You, if you email us</td></tr>
-      <tr><td>Browser storage</td><td>Your theme, likes and saves, banner and analytics choices. Never sent to us</td><td>Your own browser, described in <a href="#browser-storage">Cookies and browser storage</a></td></tr>
+      <tr><td>Browser storage</td><td>Your theme, likes and saves, banner and analytics choices, personal skills, and editor projects and media. Stored in your browser</td><td>Your own browser, described in <a href="#browser-storage">Cookies and browser storage</a></td></tr>
     </tbody>
   </table></div>
   <p>Kuchi does not collect sensitive personal data such as health, financial, biometric or precise location data, and it does not collect government identifiers.</p>
 
+  <p>The online count estimates active pages on the server handling your request. Visible pages send a random page ID every 45 seconds. It expires after 90 seconds of inactivity and is kept only in server memory.</p>
   <h2 id="website-analytics">Website analytics</h2>
   <p>We use PostHog, hosted in the United States, to understand how Kuchi is used. Analytics requests go through this site’s own <code>/relay</code> path.</p>
   <p><strong>On the website</strong> we record page views, clicks on buttons and links, reference viewing, filter use (how long a search is and how many results it gave, never the words), connection attempts, page performance and script errors. Nothing is stored in your browser for this: no cookies and no local storage, so each visit is counted on its own and we cannot recognize you when you return. We do not record sessions or what you type. Your IP address is used to deliver the request and is not saved with the event; we keep only the country reported by Cloudflare. Analytics are switched off completely when your browser sends Do Not Track or Global Privacy Control.</p>
@@ -91,6 +92,10 @@ const toc = [
   <p>The server keeps no sessions. So that one connection’s calls can be counted together, the first message of a connection is given a random session token holding only a random number and the client’s name and version; the agent sends it back with later calls. It identifies a connection, not a person. We also count, without any personal data, when a client is first rate-limited, when someone uses the “connect to Claude” redirect, and which agent file was fetched. A client that makes more than 300 requests in an hour is still answered but no longer counted. Kuchi’s own health checks are never counted.</p>
   <p>None of this is linked to a name, an email address or an account, because Kuchi has none.</p>
 
+  <h2 id="editor-and-skills">Editor and personal skills</h2>
+  <p>The browser editor saves projects, images, and audio in IndexedDB on your device. Personal GitHub skills are saved in a separate IndexedDB collection. You can export these collections before clearing browser data. Uploaded editor media is processed locally in your browser.</p>
+  <p>When you inspect a GitHub skill, Kuchi receives the public repository URL and selected file path to fetch public content from GitHub. These requests are rate limited and cached briefly. Skill instructions are displayed for you to review.</p>
+  <p>MP4 export uses Remotion in your browser. Before export, the editor explains Remotion's licensing and render telemetry, which may include your IP address. Export starts after you confirm the disclosure and the applicable license. See <a href="https://www.remotion.dev/docs/client-side-rendering/">Remotion browser rendering</a>.</p>
   <h2 id="browser-storage">Cookies and browser storage</h2>
   <p>Kuchi sets no cookies. A few conveniences are remembered in your own browser’s storage. They stay on your device, are never sent to us or to analytics, and you can clear them at any time in your browser settings.</p>
   <div class="legal-table"><table>

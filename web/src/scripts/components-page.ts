@@ -1,319 +1,171 @@
-// /components behaviour: search and category filter, sidebar navigation, hover/tap preview,
-// the site player for each clip (with the install command), and the dialog that shows the
-// source (fetched from /r/<name>.json).
+// The catalog keeps its initial 24 server-rendered cards, then fetches bounded pages.
 import { playVideo } from '../lib/play-video.js';
-import { isFavorite, onFavoritesChange } from '../lib/favorites.js';
+import { favoriteIds, favButtonsHTML, onFavoritesChange } from '../lib/favorites.js';
+import { escapeHTML } from '../lib/format.js';
 import { componentPrompt, COMPONENTS_SETUP_PROMPT } from '../lib/component-prompts';
-
-// Page views and clicks, like every other page (privacy rules in analytics.mjs).
 void import('./analytics.mjs').catch(() => null);
+const $ = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel);
+const $$ = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) => [...root.querySelectorAll<T>(sel)];
 
-const $ = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) =>
-  root.querySelector<T>(sel);
-const $$ = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) =>
-  [...root.querySelectorAll<T>(sel)];
-
+interface ComponentSummary {
+  name: string; title: string; description: string; category: string; source: string;
+  license: string; framework: string; editorCompatible: boolean; poster?: string; video?: string;
+  page: string; install: string;
+}
 const SITE = location.origin;
-const cards = $$('.cmp-card');
-const cardSearch = new Map(cards.map((card) => {
-  const title = $('.cmp-title', card)?.textContent ?? '';
-  const description = $('.cmp-desc-snippet', card)?.textContent ?? '';
-  return [card.dataset.name, `${title} ${description} ${card.dataset.cat ?? ''}`.toLowerCase()];
-}));
+const results = $('#cmp-results')!;
 const search = $<HTMLInputElement>('#cmp-search');
 const sidebarSearch = $<HTMLInputElement>('#cmp-sidebar-search');
 const count = $('#cmp-count');
 const empty = $('#cmp-empty');
+const more = $<HTMLButtonElement>('#cmp-more')!;
+const error = $('#cmp-error')!;
+const source = $<HTMLSelectElement>('#cmp-source')!;
+const license = $<HTMLSelectElement>('#cmp-license')!;
+const framework = $<HTMLSelectElement>('#cmp-framework')!;
+const editor = $<HTMLInputElement>('#cmp-editor')!;
+const scope = results.querySelector('.cmp-card')?.getAttributeNames().filter(name=>name.startsWith('data-astro-cid-')) ?? [];
+const held = new Map<string,ComponentSummary>();
 let category = 'all';
-
+let offset = 0;
+let controller: AbortController | null = null;
 let toastTimer: number | undefined;
 function toast(message: string) {
-  const el = $('#toast');
-  if (!el) return;
-  el.textContent = message;
-  el.classList.add('visible');
-  clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => el.classList.remove('visible'), 2500);
+  const el = $('#toast'); if (!el) return;
+  el.textContent = message; el.classList.add('visible');
+  clearTimeout(toastTimer); toastTimer = window.setTimeout(()=>el.classList.remove('visible'),2500);
 }
-
 async function copy(text: string, done: string) {
+  try { await navigator.clipboard.writeText(text); toast(done); }
+  catch { toast('Copy failed. Select the text and copy it manually.'); }
+}
+function card(item: ComponentSummary) {
+  const esc = escapeHTML;
+  const li = document.createElement('li');
+  li.className = 'cmp-card'; li.id = `cmp-${item.name}`; li.dataset.name = item.name;
+  li.innerHTML = `<div class="cmp-card-inner">
+    <button type="button" class="cmp-open" data-play="${esc(item.name)}" aria-label="${item.video?'Play':'View'} ${esc(item.title)}">
+      <span class="cmp-media">${item.poster?`<img src="${esc(item.poster)}" alt="" loading="lazy" decoding="async" width="640" height="360" data-poster>`:''}
+      ${item.video?`<video src="${esc(item.video)}" muted loop playsinline preload="none" data-preview></video>`:''}
+      <span class="cmp-media-overlay"><span class="cmp-preview-pill">${item.video?'Play clip':'View source'}</span></span></span>
+    </button>
+    <div class="cmp-card-bottom"><div class="cmp-meta"><a class="cmp-title" href="${esc(item.page)}">${esc(item.title)}</a><span class="cmp-cat">${esc(item.category)}</span></div>
+    <p class="cmp-provenance">${esc(item.source)} · ${esc(item.license)} · ${esc(item.framework)}</p>
+    <p class="cmp-desc-snippet">${esc(item.description)}</p><div class="cmp-card-actions"><div class="cmp-actions-left">
+    <button type="button" class="cmp-quick-install" data-copy-cmd="${esc(item.install)}">Copy CLI</button>${favButtonsHTML('component',item.name,item.title)}</div>
+    <button type="button" class="cmp-details-btn" data-open="${esc(item.name)}">View code ↗</button></div>
+    ${item.editorCompatible?`<a href="/editor?component=${encodeURIComponent(item.name)}">Open in editor →</a>`:''}</div></div>`;
+  for (const el of [li,...li.querySelectorAll('*')]) for (const attr of scope) el.setAttribute(attr,'');
+  li.querySelector('img')?.addEventListener('error',e=>(e.target as HTMLElement).classList.add('missing'));
+  const media=li.querySelector<HTMLElement>('.cmp-media');
+  const video=media?.querySelector('video');
+  if(video && matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches) {
+    media?.addEventListener('pointerenter',()=>video.play().then(()=>media.classList.add('playing')).catch(()=>{}));
+    media?.addEventListener('pointerleave',()=>{video.pause();media.classList.remove('playing');video.currentTime=0;});
+  }
+  return li;
+}
+async function load(append=false) {
+  controller?.abort();
+  const request = new AbortController(); controller=request;
+  more.disabled=true; error.hidden=true;
+  const params=new URLSearchParams({offset:String(append?offset:0),limit:'24'});
+  if(search?.value.trim()) params.set('q',search.value.trim());
+  for (const [key,value] of [['source',source.value],['license',license.value],['framework',framework.value]]) if(value) params.set(key,value);
+  if(editor.checked)params.set('editor','true');
+  if(category==='saved'||category==='liked') params.set('names',favoriteIds(category,'component').join(','));
+  else if(category!=='all')params.set('category',category);
   try {
-    await navigator.clipboard.writeText(text);
-    toast(done);
-  } catch {
-    toast('Copy failed. Select the text and copy it manually.');
-  }
+    const response=await fetch(`/api/components?${params}`,{signal:request.signal});
+    if(!response.ok)throw new Error('Catalog unavailable');
+    const page=await response.json();
+    if(request.signal.aborted)return;
+    if(!append){results.replaceChildren();held.clear();offset=0;}
+    const ul=document.createElement('ul');ul.className='cmp-grid';for(const attr of scope)ul.setAttribute(attr,'');
+    for(const item of page.items as ComponentSummary[]){held.set(item.name,item);ul.append(card(item));}
+    results.append(ul);offset+=page.items.length;
+    if(count)count.textContent=`${page.total} components`;
+    if(empty)empty.hidden=page.total!==0;
+    more.hidden=offset>=page.total;
+  }catch(e){if(!request.signal.aborted){error.textContent='Could not load components. Check your connection and try again.';error.hidden=false;}}
+  finally {if(controller===request)more.disabled=false;}
 }
+let searchTimer:number|undefined;
+for(const input of [search,sidebarSearch])input?.addEventListener('input',()=>{
+  if(search && sidebarSearch){search.value=input.value;sidebarSearch.value=input.value;}
+  clearTimeout(searchTimer);searchTimer=window.setTimeout(()=>load(),150);
+});
+for(const input of [source,license,framework,editor])input.addEventListener('change',()=>load());
+for(const chip of $$('.cmp-chip'))chip.addEventListener('click',()=>{
+  category=chip.dataset.cat??'all';for(const other of $$('.cmp-chip'))other.setAttribute('aria-pressed',String(other===chip));load();
+});
+more.addEventListener('click',()=>load(true));
+$('#cmp-reset')?.addEventListener('click',()=>{
+  if(search)search.value='';if(sidebarSearch)sidebarSearch.value='';source.value='';license.value='';framework.value='';editor.checked=false;
+  category='all';for(const chip of $$('.cmp-chip'))chip.setAttribute('aria-pressed',String(chip.dataset.cat==='all'));load();
+});
+onFavoritesChange(()=>{if(category==='saved'||category==='liked')load();});
 
-function apply() {
-  const q = (search?.value || sidebarSearch?.value || '').trim().toLowerCase();
-  let shown = 0;
-  // "Saved" and "Liked" are chips too: they show this visitor's own picks (lib/favorites.js).
-  const inCategory = (name: string, cat: string | undefined) =>
-    category === 'all' ||
-    (category === 'saved' || category === 'liked' ? isFavorite(category, 'component', name) : cat === category);
-
-  for (const card of cards) {
-    const cardCat = card.dataset.cat;
-    const text = cardSearch.get(card.dataset.name) ?? '';
-    const hit = inCategory(card.dataset.name ?? '', cardCat) && (!q || text.includes(q));
-    card.hidden = !hit;
-    if (hit) shown++;
-  }
-
-  // Filter sidebar links as well
-  for (const link of $$('.cmp-sidebar-link[data-name]')) {
-    const linkName = link.dataset.name ?? '';
-    const linkCat = link.dataset.cat ?? '';
-    const text = cardSearch.get(linkName) ?? linkName;
-    const hit = inCategory(linkName, linkCat) && (!q || text.includes(q));
-    (link.parentElement as HTMLElement).hidden = !hit;
-  }
-
-  // Hide sidebar headings whose components are all filtered out, then let the dot re-measure.
-  for (const heading of $$('[data-sidebar-heading]')) {
-    const key = heading.dataset.sidebarHeading ?? '';
-    const anyShown = $$(`.cmp-sidebar-link[data-cat="${CSS.escape(key)}"]`).some(
-      (link) => !(link.parentElement as HTMLElement).hidden,
-    );
-    heading.hidden = !anyShown;
-  }
-  window.dispatchEvent(new Event('kuchi:cmp-relayout'));
-
-  // Hide empty category sections
-  for (const section of $$('.cmp-cat-section')) {
-    const hasVisibleCards = section.querySelectorAll('.cmp-card:not([hidden])').length > 0;
-    section.hidden = !hasVisibleCards;
-  }
-
-  if (count) {
-    count.textContent = `${shown} component${shown === 1 ? '' : 's'}`;
-  }
-  if (empty) {
-    empty.hidden = shown !== 0;
-    const text = empty.querySelector('p');
-    if (text) {
-      text.textContent =
-        category === 'saved' ? 'Nothing saved yet. Press the bookmark on any component to keep it here.'
-        : category === 'liked' ? 'No liked components yet. Press the heart on any component.'
-        : 'No matching video components found.';
+const dialog=$<HTMLDialogElement>('#cmp-dialog')!;
+let current='';let trigger:HTMLElement|null=null;let sourceRequest=0;
+async function openItem(name:string,from?:HTMLElement){
+  current=name;trigger=from??null;const ticket=++sourceRequest;
+  const metadata=held.get(name);
+  $('#cmp-d-title')!.textContent=metadata?.title??name;
+  $('#cmp-d-desc')!.textContent=metadata?.description??'';
+  $('#cmp-d-cmd')!.textContent=`npx shadcn@latest add ${SITE}/r/${name}.json`;
+  $('#cmp-d-deps')!.textContent='';
+  $('#cmp-d-play')!.hidden=!metadata?.video;
+  const previous=$('#cmp-d-src')!;
+  const area=previous.cloneNode(false) as HTMLElement;area.textContent='Loading…';previous.replaceWith(area);
+  if(!dialog.open)dialog.showModal();
+  try{
+    const response=await fetch(`/r/${encodeURIComponent(name)}.json`);if(!response.ok)throw new Error();
+    const item=await response.json();if(ticket!==sourceRequest)return;
+    $('#cmp-d-desc')!.textContent=item.description??'';
+    $('#cmp-d-deps')!.textContent=(item.dependencies??[]).join(', ');
+    const main=item.files?.[0];
+    if (String(main?.content ?? '').length > 30000) {
+      const pre = document.createElement('pre'); pre.tabIndex = 0;
+      pre.style.cssText = 'max-height:520px;overflow:auto;white-space:pre;font-size:12px';
+      pre.textContent = main.content;
+      area.textContent = ''; area.append(pre);
+    } else {
+      const {mountSourceCode}=await import('../components/SourceCode');if(ticket!==sourceRequest)return;
+      area.textContent='';mountSourceCode(area,{code:main?.content??'',filename:main?.target??name,maxHeight:520});
     }
-  }
+  }catch{if(ticket===sourceRequest)area.textContent='Could not load source. Try the component detail page.';}
 }
-
-// Un-liking or un-saving while that view is open takes the card out of it.
-onFavoritesChange(() => {
-  if (category === 'saved' || category === 'liked') apply();
+function playItem(name:string){
+  const item=held.get(name);if(!item?.video){location.href=`/components/${encodeURIComponent(name)}`;return;}
+  playVideo({src:item.video,title:item.title,subtitle:item.description,prompt:{label:'Install prompt',hint:'Paste into any agent',text:componentPrompt(name,item.title,item.framework)},command:item.install,
+    onCopy:ok=>toast(ok?'Copied':'Copy failed'),action:{label:'View component',href:item.page},favorite:{kind:'component',id:name}});
+}
+document.addEventListener('click',event=>{
+  if(!(event.target instanceof Element))return;
+  const copyButton=event.target.closest<HTMLElement>('[data-copy-cmd]');if(copyButton)copy(copyButton.dataset.copyCmd??'','Copied');
+  const open=event.target.closest<HTMLElement>('[data-open]');if(open)openItem(open.dataset.open!,open);
+  const play=event.target.closest<HTMLElement>('[data-play]');if(play)playItem(play.dataset.play!);
 });
-
-search?.addEventListener('input', () => {
-  if (sidebarSearch) sidebarSearch.value = search.value;
-  apply();
+$('#cmp-d-close')?.addEventListener('click',()=>dialog.close());
+$('#cmp-d-play')?.addEventListener('click',()=>{dialog.close();playItem(current);});
+$('#cmp-copy-cmd')?.addEventListener('click',()=>copy($('#cmp-d-cmd')!.textContent??'','Install command copied'));
+dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
+dialog.addEventListener('close',()=>{sourceRequest++;trigger?.focus();});
+$('#cmp-sidebar')?.addEventListener('click',event=>{
+  const link=(event.target as Element).closest<HTMLAnchorElement>('a.cmp-sidebar-link');if(!link)return;
+  event.preventDefault();location.href=`/components/${encodeURIComponent(link.dataset.name!)}`;
 });
-
-sidebarSearch?.addEventListener('input', () => {
-  if (search) search.value = sidebarSearch.value;
-  apply();
+for(const link of $$<HTMLAnchorElement>('.cmp-box-cat'))link.addEventListener('click',event=>{
+  event.preventDefault();const key=link.hash.replace('#cat-','');$(`.cmp-chip[data-cat="${CSS.escape(key)}"]`)?.click();$('#browser-heading')?.scrollIntoView();
 });
-
-for (const chip of $$('.cmp-chip')) {
-  chip.addEventListener('click', () => {
-    category = chip.dataset.cat ?? 'all';
-    for (const other of $$('.cmp-chip')) {
-      other.setAttribute('aria-pressed', String(other === chip));
-    }
-    apply();
-  });
+async function fromHash(){
+  const name=decodeURIComponent(location.hash.slice(1)).replace(/^cmp-/,'');
+  if(!name)return;
+  if(name.startsWith('cat-')){$(`.cmp-chip[data-cat="${CSS.escape(name.slice(4))}"]`)?.click();return;}
+  if(/^[a-z0-9-]{1,80}$/.test(name))await openItem(name);
 }
-
-$('#cmp-reset')?.addEventListener('click', () => {
-  if (search) search.value = '';
-  if (sidebarSearch) sidebarSearch.value = '';
-  category = 'all';
-  for (const chip of $$('.cmp-chip')) {
-    chip.setAttribute('aria-pressed', String(chip.dataset.cat === 'all'));
-  }
-  apply();
-});
-
-// Posters come from the media host; hide the broken-image icon if one is not there yet.
-for (const img of $$<HTMLImageElement>('img[data-poster]')) {
-  img.addEventListener('error', () => img.classList.add('missing'));
-}
-
-// Preview plays on hover (fine pointers) and stays still under reduced motion.
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const hoverable = matchMedia('(hover: hover)').matches;
-if (hoverable && !reduced) {
-  for (const media of $$('.cmp-media')) {
-    const video = $<HTMLVideoElement>('video', media);
-    if (!video) continue;
-    media.addEventListener('pointerenter', () => {
-      media.classList.add('playing');
-      video.play().catch(() => media.classList.remove('playing'));
-    });
-    media.addEventListener('pointerleave', () => {
-      media.classList.remove('playing');
-      video.pause();
-      video.currentTime = 0;
-    });
-  }
-}
-
-// Quick copy command buttons directly on cards
-for (const btn of $$('[data-copy-cmd]')) {
-  btn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const cmd = btn.getAttribute('data-copy-cmd') || '';
-    if (cmd) {
-      copy(cmd, btn.getAttribute('data-copy-label') || 'Install command copied');
-    }
-  });
-}
-
-// Dialog
-const dialog = $<HTMLDialogElement>('#cmp-dialog')!;
-const dTitle = $('#cmp-d-title')!;
-const dDesc = $('#cmp-d-desc')!;
-const dCmd = $('#cmp-d-cmd')!;
-const dDeps = $('#cmp-d-deps')!;
-// While loading (or on error) the source area shows a line of text. React owns the mounted
-// code block, so the status swaps in a fresh container instead of writing into React's node.
-let dSrc = $('#cmp-d-src')!;
-function showStatus(text: string) {
-  const fresh = document.createElement('div');
-  fresh.id = 'cmp-d-src';
-  fresh.className = dSrc.className;
-  const p = document.createElement('p');
-  p.className = 'cmp-d-src-status';
-  p.textContent = text;
-  fresh.append(p);
-  dSrc.replaceWith(fresh);
-  dSrc = fresh;
-}
-let current = '';
-let lastTrigger: HTMLElement | null = null;
-
-async function openItem(name: string, trigger?: HTMLElement) {
-  current = name;
-  if (trigger) lastTrigger = trigger;
-  const card = trigger ? trigger.closest<HTMLElement>('.cmp-card') : $(`#cmp-${CSS.escape(name)}`);
-  dTitle.textContent = card?.querySelector('.cmp-title')?.textContent ?? name;
-  dDesc.textContent = '';
-  dCmd.textContent = `npx shadcn@latest add ${SITE}/r/${name}.json`;
-  dDeps.textContent = '';
-  showStatus('Loading…');
-  if (!dialog.open) dialog.showModal();
-  try {
-    const res = await fetch(`/r/${name}.json`);
-    if (!res.ok) throw new Error(String(res.status));
-    const item = await res.json();
-    if (current !== name) return;
-    dDesc.textContent = item.description ?? '';
-    const deps: string[] = item.dependencies ?? [];
-    dDeps.textContent = deps.length ? `Installs dependencies: ${deps.join(', ')}.` : '';
-    const main = item.files?.[0];
-    const { mountSourceCode } = await import('../components/SourceCode');
-    if (current !== name) return;
-    // Same as /components/<name>: the licence notice travels with the installed copy, not the view.
-    const code = String(main?.content ?? '').replace(/^\/\*! Portions Copyright[^\n]*\*\/\n/, '');
-    mountSourceCode(dSrc, { code, filename: main?.target ?? `${name}.tsx`, maxHeight: 520 });
-  } catch {
-    showStatus('Could not load the source. Check your connection and try again.');
-  }
-}
-
-for (const button of $$('[data-open]')) {
-  button.addEventListener('click', () => openItem(button.dataset.open!, button));
-}
-
-// Pressing a card plays its clip full size, with the install command underneath.
-function playItem(name: string) {
-  const card = $(`#cmp-${CSS.escape(name)}`);
-  const title = card?.querySelector('.cmp-title')?.textContent ?? name;
-  const src = card?.querySelector<HTMLVideoElement>('[data-preview]')?.getAttribute('src');
-  if (!src) return;
-  playVideo({
-    src,
-    title,
-    subtitle: card?.querySelector('.cmp-desc-snippet')?.textContent?.trim() ?? '',
-    // The install prompt works in any agent; the command is there for people who run it themselves.
-    prompt: { label: 'Install prompt', hint: 'Paste into any agent', text: componentPrompt(name, title) },
-    command: `npx shadcn@latest add ${SITE}/r/${name}.json`,
-    onCopy: (ok, what) => toast(ok ? (what === 'prompt' ? 'Prompt copied. Paste it into your agent.' : 'Install command copied') : 'Copy failed. Select the text and copy it manually.'),
-    action: { label: 'View component', hint: 'Preview, props, source and install', href: `/components/${name}` },
-    favorite: { kind: 'component', id: name },
-  });
-}
-
-for (const button of $$('[data-play]')) {
-  button.addEventListener('click', () => playItem(button.dataset.play!));
-}
-$('#cmp-d-play')?.addEventListener('click', () => {
-  const name = current;
-  dialog.close();
-  if (name) playItem(name);
-});
-$('#cmp-d-close')?.addEventListener('click', () => dialog.close());
-dialog.addEventListener('click', (event) => {
-  if (event.target === dialog) dialog.close();
-});
-dialog.addEventListener('close', () => lastTrigger?.focus());
-$('#cmp-copy-cmd')?.addEventListener('click', () => copy(dCmd.textContent ?? '', 'Install command copied'));
-
-// Sidebar: one delegated click handler (the list is a React island, so its nodes may be
-// replaced when it hydrates). The dot moves on its own; this scrolls to the card.
-let spyPausedUntil = 0;
-$('#cmp-sidebar')?.addEventListener('click', (e) => {
-  const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('a.cmp-sidebar-link');
-  const targetId = link?.getAttribute('href')?.replace('#', '');
-  const targetEl = targetId ? document.getElementById(targetId) : null;
-  if (!targetEl) return;
-  e.preventDefault();
-  // Hold the scroll spy while the page glides there, so the dot doesn't hop card by card.
-  spyPausedUntil = performance.now() + 1000;
-  targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  targetEl.classList.add('cmp-target-highlight');
-  setTimeout(() => targetEl.classList.remove('cmp-target-highlight'), 1800);
-  history.replaceState(null, '', `#${targetId}`);
-});
-
-// Scroll spy: the card crossing a band a third of the way down the viewport is the one
-// the sidebar dot points at.
-const announce = (name: string) =>
-  window.dispatchEvent(new CustomEvent('kuchi:cmp-active', { detail: { name } }));
-let lastActive = '';
-const spy = new IntersectionObserver(
-  (entries) => {
-    if (performance.now() < spyPausedUntil) return;
-    const hit = entries.find((entry) => entry.isIntersecting && !(entry.target as HTMLElement).hidden);
-    const name = (hit?.target as HTMLElement | undefined)?.dataset.name;
-    if (name && name !== lastActive) {
-      lastActive = name;
-      announce(name);
-    }
-  },
-  { rootMargin: '-33% 0px -62% 0px' },
-);
-for (const card of cards) spy.observe(card);
-
-// Deep link from hash e.g. /components#cmp-text-reveal or /components#text-reveal
-function fromHash() {
-  const hash = decodeURIComponent(location.hash.slice(1));
-  if (!hash) return;
-  const name = hash.startsWith('cmp-') ? hash.slice(4) : hash;
-  const targetCard = document.getElementById(`cmp-${name}`) || document.getElementById(hash);
-  if (targetCard) {
-    targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    targetCard.classList.add('cmp-target-highlight');
-    setTimeout(() => targetCard.classList.remove('cmp-target-highlight'), 2000);
-  }
-  const button = $(`[data-open="${CSS.escape(name)}"]`);
-  if (button) openItem(name, button);
-}
-fromHash();
-window.addEventListener('hashchange', fromHash);
-
+load().then(fromHash);window.addEventListener('hashchange',fromHash);
 // Hero agent setup tabs (roving tabindex, arrow keys move between tabs).
 for (const root of $$('[data-agent-tabs]')) {
   const tabs = $$<HTMLButtonElement>('[role="tab"]', root);

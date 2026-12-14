@@ -1,0 +1,36 @@
+<span class="online-activity" hidden title="Active tabs on this server in the last 90 seconds">
+  <span data-online-count></span> online
+</span>
+<style>
+  .online-activity:not([hidden]) { display:inline-flex; align-items:center; gap:4px; color:var(--k-muted); font-size:12px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .online-activity::before { content:""; width:7px; height:7px; border-radius:50%; background:#14ad73; margin-right:3px; }
+</style>
+<script>
+  const count = document.querySelector<HTMLElement>('[data-online-count]');
+  const badge = count?.parentElement;
+  if (count && badge) {
+    const id = crypto.randomUUID();
+    let timer: number;
+    let pending = false;
+    async function refresh() {
+      clearTimeout(timer);
+      if (document.hidden || document.prerendering || pending) return;
+      pending = true;
+      try {
+        const response = await fetch('/api/online', {method:'POST', body:id, credentials:'omit', signal:AbortSignal.timeout(6000)});
+        if (!response.ok) throw Error();
+        const {online} = await response.json();
+        if (!Number.isSafeInteger(online) || online < 1) throw Error();
+        count!.textContent = String(online);
+        badge!.hidden = false;
+      } catch { badge!.hidden = true; }
+      finally {
+        pending = false;
+        if (!document.hidden) timer = window.setTimeout(refresh, 45000);
+      }
+    }
+    document.addEventListener('visibilitychange', refresh);
+    document.addEventListener('prerenderingchange', refresh, {once:true});
+    void refresh();
+  }
+</script>

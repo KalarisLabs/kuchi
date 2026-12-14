@@ -1,24 +1,19 @@
 ---
 // Hero: centered headline with app tiles set inline in the type, the tagline,
-// usage counter and the two calls to action. The headline and tagline blur in
-// word by word (HeroCopy -> BlurText); the counter and buttons follow with a CSS blur-in.
-// The counter shows real usage (agents connected over MCP, site visits): the build-time
-// baseline is in the HTML, and scripts/usage-counter.ts glides it to the live totals
-// from /stats.json, outside the React island.
+// two calls to action. The headline and tagline blur in
+// word by word (HeroCopy -> BlurText); the buttons follow with a CSS blur-in.
 // Behind it all, TiltedGridHero fills the hero edge to edge: a curved CSS 3D wall of every
 // launch video's poster, drifting, with a few silent clips playing. Pressing a tile opens
 // the theater, which plays the video large and moves through the whole wall.
 // (HeroBackground, the GradientASCII backdrop it replaced, is kept but no longer mounted.)
 // CopyDodge is fixed to the viewport (pops up when a visitor copies text); it is mounted
 // here only so it ships with the page.
-import { USAGE_BASELINE } from '../lib/usage.js';
 import HeroCopy from './HeroCopy.jsx';
 import TiltedGridHero from './TiltedGridHero.tsx';
 import type { WallTile } from './TiltedGridHero.tsx';
 import { newestFirst } from '../lib/catalog';
 import CopyDodge from './CopyDodge.jsx';
 
-const format = (n: number) => n.toLocaleString('en-US');
 
 // Each tile needs only its id and poster, newest first (88 fills the 11 columns evenly);
 // the theater reads titles and video files from /videos.json when it opens.
@@ -33,10 +28,9 @@ const wall: WallTile[] = newestFirst.slice(0, 88).map((v) => ({ id: v.id, poster
        override a transform set on them directly. -->
   <div class="intro-layer" data-hero-copy><HeroCopy client:media="(min-width: 768px)" /></div>
   <div class="intro-layer" data-hero-lower>
-  <p class="intro-stats intro-reveal" data-usage><span class="summary"><span><strong class="usage-count" data-count="agents" data-value={USAGE_BASELINE.agents}>{format(USAGE_BASELINE.agents)}</strong> agents connected</span>, <span><strong class="usage-count" data-count="visits" data-value={USAGE_BASELINE.visits}>{format(USAGE_BASELINE.visits)}</strong> site visits</span>, and counting.</span></p>
   <div class="intro-actions intro-reveal">
     <a class="pill pill-primary" href="#connect">Connect your agent</a>
-    <a class="pill pill-secondary" href="#archive">Browse videos <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <a class="pill pill-secondary" href="/components">Browse components <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   </div>
   </div>
   <CopyDodge client:media="(min-width: 768px) and (hover: hover) and (pointer: fine)" />
@@ -45,7 +39,7 @@ const wall: WallTile[] = newestFirst.slice(0, 88).map((v) => ({ id: v.id, poster
 
 <style is:global>
   /* Global on purpose: a scoped style would stamp a scope attribute on every element of the
-     hero, including the totals the tests read by id. (And no HTML comment here: it would
+     hero, including the hero controls. (And no HTML comment here: it would
      be rendered into the page.)
      A layer keeps the hero's centred column, so wrapping changes nothing in the layout. */
   .intro-layer { display: flex; flex-direction: column; align-items: center; width: 100%; }
@@ -54,30 +48,24 @@ const wall: WallTile[] = newestFirst.slice(0, 88).map((v) => ({ id: v.id, poster
   .intro { min-height: clamp(600px, 92svh, 980px); justify-content: center; }
   .intro-layer, .intro-layer :is(h1, p, div) { pointer-events: none; }
   .intro-layer :is(h1 > *, p > *, a, button) { pointer-events: auto; }
-  .usage-count { display: inline-block; text-align: right; font-variant-numeric: tabular-nums; }
 </style>
 
 <script>
   // Hero parallax, scrubbed by the scroll position from the top of the page until the hero
   // has left the viewport (when "Connect your agent" has taken its place):
   //   - the headline rises a little faster than the page and fades;
-  //   - the totals and buttons fall behind it and fade first;
+  //   - the buttons fall behind it and fade first;
   //   - the ASCII background falls behind too and dims;
   //   - the three tiles in the headline drift apart and tilt.
   // Transform and opacity only. Not on phones (the hero islands are not hydrated there),
   // not on touch screens (GSAP is not loaded there, as in the footer), and not under
   // reduced motion.
   import { loadGsap, prefersReducedMotion } from '../scripts/motion';
-  import { startUsageCounter } from '../scripts/usage-counter';
-
-  const usage = document.querySelector<HTMLElement>('[data-usage]');
-  if (usage) startUsageCounter(usage);
 
   const hero = document.querySelector<HTMLElement>('section.intro');
   const pointerDesktop = window.matchMedia('(min-width: 768px)').matches && !window.matchMedia('(hover: none) and (pointer: coarse)').matches;
   if (hero && !prefersReducedMotion() && pointerDesktop) {
-    // Loaded at once, not at idle: loading GSAP swaps the smooth-scroll instance, which
-    // must happen before the visitor starts scrolling the hero.
+    // Start the scroll-linked animation when the desktop hero mounts.
     loadGsap().then(({ gsap }) => {
       const media = gsap.matchMedia();
       media.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {

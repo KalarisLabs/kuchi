@@ -1,0 +1,35 @@
+.skills-directory { padding-bottom: 60px; }
+.sd-actions, .sd-actions nav, .sd-card-actions, .sd-personal-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sd-actions { justify-content: space-between; margin: 24px 0; }
+.skills-directory button { border: 1px solid var(--k-line); border-radius: 8px; padding: 9px 13px; background: var(--k-paper); color: var(--k-ink); font-size: 13px; }
+.skills-directory button:active { transform: scale(.98); }
+.skills-directory button:disabled { cursor: default; opacity: .5; }
+.skills-directory button[aria-pressed="true"], .skills-directory .sd-primary { background: var(--k-ink); color: var(--k-paper); }
+.sd-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 24px 0 16px; }
+.sd-filters label, .sd-inspector label { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 12px; color: var(--k-muted); }
+.sd-search { flex: 1 1 240px; }
+.skills-directory input, .skills-directory select { border: 1px solid var(--k-line); padding: 10px 12px; border-radius: 8px; background: var(--k-paper); color: var(--k-ink); min-width: 0; max-width: 100%; }
+.sd-count, .sd-origin, .sd-prerequisites, .sd-personal-actions p, .sd-revision { color: var(--k-muted); font-size: 12px; overflow-wrap: anywhere; }
+.sd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; margin: 16px 0; padding: 0; list-style: none; }
+.sd-card { border: 1px solid var(--k-line); border-radius: 12px; padding: 22px; display: flex; flex-direction: column; align-items: stretch; gap: 14px; min-width: 0; }
+.sd-card p, .sd-card h2 { margin: 0; }
+.sd-card h2 { font-size: 21px; line-height: 1.2; letter-spacing: -.025em; }
+.sd-card h2 a { color: var(--k-ink); text-decoration: none; }
+.sd-summary { font-size: 14px; color: var(--k-soft); line-height: 1.6; flex: 1; overflow-wrap: anywhere; }
+.sd-command { display: block; padding: 10px; border-radius: 6px; background: var(--k-wash); font-size: 11px; overflow-wrap: anywhere; }
+.sd-card-actions { gap: 10px 14px; font-size: 12px; }
+.sd-card-actions button { padding: 5px 8px; font-size: 12px; }
+.sd-card-actions a { color: var(--k-muted); }
+.sd-card details summary { cursor: pointer; font-size: 13px; }
+.sd-load { display: block; margin: 24px auto; }
+.sd-empty { padding: 40px 20px; text-align: center; background: var(--k-wash); border-radius: 10px; }
+.sd-inspector { margin-top: 36px; border: 1px solid var(--k-line); border-radius: 12px; padding: 22px; scroll-margin-top: 95px; }
+.sd-inspector > summary { font-size: 20px; cursor: pointer; font-weight: 600; }
+.sd-inspector p { max-width: 85ch; color: var(--k-soft); }
+.sd-inspector form, .sd-selection { display: flex; gap: 12px; align-items: end; margin-top: 20px; flex-wrap: wrap; }
+.sd-inspector label { flex: 1 1 300px; }
+.sd-instructions { white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.6 var(--k-mono); background: var(--k-wash); padding: 18px; border: 1px solid var(--k-line); border-radius: 8px; max-height: 420px; overflow: auto; }
+.sd-status { position: sticky; bottom: 18px; border-radius: 8px; background: var(--k-ink); color: var(--k-paper); padding: 12px 18px; box-shadow: 0 5px 24px #0002; font-size: 13px; z-index: 50; }
+.sd-status:empty { display: none; }
+.sd-preview { margin-top: 25px; }
+@media (max-width: 600px) { .sd-filters label { flex: 1 1 130px; } .sd-filters .sd-search { flex-basis: 100%; } .sd-actions { align-items: stretch; } .sd-card { padding: 18px; } }

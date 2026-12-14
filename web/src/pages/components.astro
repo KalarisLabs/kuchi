@@ -10,7 +10,7 @@ import Toast from '../components/Toast.astro';
 import ComponentsSidebar from '../components/ComponentsSidebar';
 import { COMPONENTS_SETUP_PROMPT } from '../lib/component-prompts';
 import { MCP_URL, PLUGIN_COMMAND, SKILL_COMMAND } from '../lib/harnesses';
-import { components, categories, categoryLabels, installCommand, posterUrl, videoUrl, SITE } from '../lib/components-catalog';
+import { components, categories, categoryLabels, installCommand, posterUrl, videoUrl, SITE, sourceOf, licenseOf, frameworkOf, sourceLabels } from '../lib/components-catalog';
 import { favButtonsHTML } from '../lib/favorites.js';
 
 export const prerender = true;
@@ -26,7 +26,7 @@ const jsonLd = [
     mainEntity: {
       '@type': 'ItemList',
       numberOfItems: components.length,
-      itemListElement: components.map((item, index) => ({
+      itemListElement: components.slice(0, 24).map((item, index) => ({
         '@type': 'ListItem',
         position: index + 1,
         url: `${SITE}/components/${item.name}`,
@@ -50,11 +50,13 @@ const sidebarGroups = categories
   .map((key) => ({
     key,
     label: categoryLabels[key] || key,
-    items: components.filter((item) => item.category === key).map(({ name, title }) => ({ name, title })),
+    items: components.filter((item) => item.category === key).slice(0, 8).map(({ name, title }) => ({ name, title })),
   }))
   .filter((group) => group.items.length > 0);
 
 // Category shortcuts at the top of the sidebar box: an icon each (24px grid, stroke icons).
+const initialComponents = components.slice(0, 24);
+
 const ICONS: Record<string, string> = {
   templates: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>',
   text: '<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
@@ -248,10 +250,16 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
             <span id="cmp-count" class="cmp-count" role="status" aria-live="polite">{components.length} components</span>
           </div>
 
+          <div class="catalog-filters">
+            <label>Source<select id="cmp-source"><option value="">All sources</option>{Object.entries(sourceLabels).map(([key,label]) => <option value={key}>{label}</option>)}</select></label>
+            <label>License<select id="cmp-license"><option value="">All licenses</option><option value="MIT">MIT</option><option value="Apache-2.0">Apache-2.0</option></select></label>
+            <label>Framework<select id="cmp-framework"><option value="">All frameworks</option><option value="remotion">Remotion</option><option value="html">HTML</option></select></label>
+            <label><input id="cmp-editor" type="checkbox" /> Browser editor compatible</label>
+          </div>
           <!-- Grouped by Category -->
-          <div class="cmp-categories-container">
+          <div class="cmp-categories-container" id="cmp-results">
             {categories.map((catKey) => {
-              const catItems = components.filter((item) => item.category === catKey);
+              const catItems = initialComponents.filter((item) => item.category === catKey);
               if (!catItems.length) return null;
               return (
                 <section class="cmp-cat-section" id={`cat-${catKey}`} data-cat-section={catKey}>
@@ -273,10 +281,10 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
                             type="button"
                             class="cmp-open"
                             data-play={item.name}
-                            aria-label={`Play ${item.title}`}
+                            aria-label={videoUrl(item.name) ? `Play ${item.title}` : `View ${item.title}`}
                           >
                             <span class="cmp-media">
-                              <img
+                              {posterUrl(item.name) && <img
                                 src={posterUrl(item.name)}
                                 alt=""
                                 loading="lazy"
@@ -284,17 +292,17 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
                                 width="640"
                                 height="360"
                                 data-poster
-                              />
-                              <video
+                              />}
+                              {videoUrl(item.name) && <video
                                 src={videoUrl(item.name)}
                                 muted
                                 loop
                                 playsinline
                                 preload="none"
                                 data-preview
-                              ></video>
+                              ></video>}
                               <span class="cmp-media-overlay">
-                                <span class="cmp-preview-pill">Play clip</span>
+                                <span class="cmp-preview-pill">{videoUrl(item.name) ? 'Play clip' : 'View source'}</span>
                               </span>
                             </span>
                           </button>
@@ -305,6 +313,7 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
                               <span class="cmp-cat">{categoryLabels[item.category] || item.category}</span>
                             </div>
 
+                            <p class="cmp-provenance">{sourceLabels[sourceOf(item)]} · {licenseOf(item)} · {frameworkOf(item)}</p>
                             <p class="cmp-desc-snippet">{item.description}</p>
 
                             <div class="cmp-card-actions">
@@ -339,6 +348,8 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
             })}
           </div>
 
+          <p id="cmp-error" role="status" hidden></p>
+          <button type="button" id="cmp-more" class="pill pill-secondary">Load more components</button>
           <div id="cmp-empty" class="empty" hidden>
             <p>No matching video components found.</p>
             <button type="button" id="cmp-reset">Reset filters ↗</button>
@@ -360,7 +371,7 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
     </div>
     <div class="cmp-d-body">
       <p id="cmp-d-desc" class="cmp-d-desc"></p>
-      
+
       <div class="cmp-install-box">
         <div class="cmp-install-label">Install command (CLI):</div>
         <div class="cmp-install">
@@ -388,6 +399,11 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
 </BaseLayout>
 
 <style>
+  .catalog-filters { display:flex; gap:16px; flex-wrap:wrap; align-items:center; margin:16px 0 28px; }
+  .catalog-filters label { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--k-muted); }
+  .catalog-filters select { border:1px solid var(--k-line); background:var(--k-paper); color:var(--k-ink); border-radius:8px; padding:8px; max-width:180px; }
+  .cmp-provenance { font-size:11px; color:var(--k-muted); margin:0; }
+  #cmp-more { margin:24px 0; }
   /* Layout: 2 columns with fixed/sticky sidebar */
   /* Full-bleed docs layout: the sidebar sits on the left edge and the grid uses the rest. */
   .cmp-page-container {

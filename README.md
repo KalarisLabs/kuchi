@@ -26,7 +26,7 @@ Kuchi is a library of launch videos that spread, built to be copied in spirit. E
 
 For founders, designers and builders making their next product launch. Browse a style, watch a reference, then hand it to your agent.
 
-Every reference has a playable video, a frame-by-frame breakdown, a remake prompt and credit to the original creator. Kuchi measures and plans; your agent does the seeing and the building. Kuchi does not render video.
+Every reference has a playable video, a frame-by-frame breakdown, a remake prompt and credit to the original creator. Kuchi measures and plans; your agent does the seeing and the building. The browser editor at /editor composes supported components and exports videos locally, while the MCP tools return references, source, skills, and portable project documents.
 
 ## How a remake works
 

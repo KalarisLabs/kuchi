@@ -1,0 +1,34 @@
+---
+interface Props { text: string }
+const { text } = Astro.props;
+const body = text.replace(/^---\s*\n[\s\S]*?\n---\s*\n/, '');
+const blocks: { type: 'code' | 'heading' | 'paragraph' | 'list'; text: string; level?: number }[] = [];
+let code: string[] | null = null;
+let paragraph: string[] = [];
+const flush = () => { if (paragraph.length) blocks.push({ type: 'paragraph', text: paragraph.join('\n') }); paragraph = []; };
+for (const line of body.split('\n')) {
+  if (line.startsWith('```')) { flush(); if (code) { blocks.push({ type: 'code', text: code.join('\n') }); code = null; } else code = []; continue; }
+  if (code) { code.push(line); continue; }
+  const heading = line.match(/^(#{1,6})\s+(.+)$/);
+  if (heading) { flush(); blocks.push({ type: 'heading', text: heading[2], level: Math.min(heading[1].length + 1, 6) }); continue; }
+  if (/^\s*[-*]\s+/.test(line) || /^\d+\.\s+/.test(line)) { flush(); blocks.push({ type: 'list', text: line.replace(/^\s*(?:[-*]|\d+\.)\s+/, '') }); continue; }
+  if (!line.trim()) flush(); else paragraph.push(line);
+}
+flush();
+if (code) blocks.push({ type: 'code', text: code.join('\n') });
+---
+<div class="skill-markdown">
+  {blocks.map(block => {
+    if (block.type === 'code') return <pre><code>{block.text}</code></pre>;
+    if (block.type === 'heading') { const Tag = `h${block.level}` as 'h2'; return <Tag>{block.text}</Tag>; }
+    if (block.type === 'list') return <p class="skill-list-item">• {block.text}</p>;
+    return <p>{block.text}</p>;
+  })}
+</div>
+<style>
+  .skill-markdown { overflow-wrap: anywhere; line-height: 1.7; }
+  .skill-markdown p { white-space: pre-line; max-width: 85ch; color: var(--k-soft); }
+  .skill-markdown pre { overflow-x: auto; padding: 18px; border-radius: 10px; background: var(--k-wash); border: 1px solid var(--k-line); }
+  .skill-markdown h2, .skill-markdown h3, .skill-markdown h4 { margin: 32px 0 12px; scroll-margin-top: 90px; }
+  .skill-list-item { margin-block: 7px; padding-left: 12px; }
+</style>

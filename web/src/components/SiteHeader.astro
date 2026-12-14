@@ -7,6 +7,8 @@ import wordmarkWhite from '../assets/kalaris-wordmark-white.webp';
 import { KuchiPlayer } from './KuchiPlayer';
 import CommandPalette from './CommandPalette.astro';
 import LaunchBanner from './LaunchBanner.astro';
+import OnlineActivity from './OnlineActivity.astro';
+import { BookOpen, Clapperboard, Heart } from 'lucide-react';
 import { videos } from '../lib/catalog';
 import { components } from '../lib/components-catalog';
 
@@ -54,7 +56,22 @@ const isBlog = pathname === '/blog' || pathname.startsWith('/blog/') || pathname
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20z"/><path d="M14 3.5V8h4"/><path d="M9 12.5h6M9 16h4"/></svg>
       <span class="site-nav-label">Blog</span>
     </a>
+    {[
+      { label: 'Skills', href: '/skills', Icon: BookOpen },
+      { label: 'Editor', href: '/editor', Icon: Clapperboard },
+      { label: 'Sponsors', href: '/sponsors', Icon: Heart },
+    ].map((link) => {
+      const active = pathname === link.href || pathname.startsWith(link.href + '/');
+      return (
+        <a href={link.href} data-astro-prefetch={active ? 'false' : 'viewport'}
+          class:list={['site-nav-link', { active }]} aria-current={active ? 'page' : undefined}>
+          <span class="nav-symbol" aria-hidden="true"><link.Icon size={16} strokeWidth={1.8} /></span>
+          <span class="site-nav-label">{link.label}</span>
+        </a>
+      );
+    })}
   </nav>
+  <OnlineActivity />
 
   <button class="site-search" type="button" data-cmdk-open aria-label="Search videos, components and pages" aria-haspopup="dialog" aria-controls="cmdk">
     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -74,6 +91,7 @@ const isBlog = pathname === '/blog' || pathname.startsWith('/blog/') || pathname
 </header>
 
 <style>
+  .nav-symbol { display: inline-grid; place-items: center; width: 16px; height: 16px; }
   /* Glass masthead: no bar, no border, no box. The header floats over the page (sticky), and
      every control in it is its own piece of glass: the logo, each link, search, the theme
      toggle. Each pill blurs and brightens whatever scrolls under it (backdrop-filter), with
@@ -267,6 +285,12 @@ const isBlog = pathname === '/blog' || pathname.startsWith('/blog/') || pathname
   // Likes and saves (lib/favorites.js): kept in this browser, synced on every page.
   import { initFavorites } from '../lib/favorites.js';
   initFavorites();
+  const nav = document.querySelector<HTMLElement>('.site-nav');
+  const active = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+  if (nav && active && nav.scrollWidth > nav.clientWidth) {
+    nav.scrollLeft = active.getBoundingClientRect().left - nav.getBoundingClientRect().left
+      - (nav.clientWidth - active.offsetWidth) / 2;
+  }
 </script>
 
 <script>
@@ -303,3 +327,29 @@ const isBlog = pathname === '/blog' || pathname.startsWith('/blog/') || pathname
   });
   sync();
 </script>
+
+<style>
+  .masthead { flex-wrap: wrap; }
+  .site-nav { min-width: 0; position: static; transform: none; }
+  @media (max-width: 1500px) {
+    .masthead { row-gap: 4px; }
+    .site-nav {
+      order: 5; flex: 1 0 100%; max-width: 100%; overflow-x: auto;
+      scrollbar-width: none; padding: 3px 0; justify-content: flex-start;
+    }
+    .site-nav::-webkit-scrollbar { display: none; }
+    .site-nav .site-nav-link { flex-shrink: 0; width: auto; min-width: max-content; padding-inline: 12px; }
+    .site-nav-link .site-nav-label,
+    .site-nav-link:not(.active) .site-nav-label {
+      position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: nowrap;
+    }
+    .site-nav-link .site-nav-badge { display: none; }
+    .masthead :global(.online-activity) { margin-left: auto; font-size: 11px; }
+    .site-search { margin-left: 0; }
+  }
+  @media (max-width: 420px) {
+    .masthead { padding-inline: 10px; gap: 4px; }
+    .site-nav-link { padding-inline: 10px; gap: 5px; }
+    .nav-symbol, .site-nav-link > svg { display: none; }
+  }
+</style>

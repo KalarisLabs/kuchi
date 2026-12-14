@@ -7,6 +7,7 @@ import { newestFirst } from '../lib/catalog';
 import { videoPath } from '../lib/video-links.js';
 import { harnesses, harnessPath } from '../lib/harnesses';
 import { posts, postPath } from '../lib/blog';
+import { directorySkills, skillPage } from '../lib/skill-directory';
 import { useCases, useCasePath, USE_CASES_UPDATED } from '../lib/use-cases';
 
 export const prerender = true;
@@ -32,17 +33,23 @@ const ENTRIES: Entry[] = [
       seconds: Math.round(video.originalSeconds || video.clipSeconds),
     },
   })),
+  { path: '/editor' },
+  { path: '/sponsors' },
   { path: '/components' },
-  ...components.map((item) => ({
-    path: `/components/${item.name}`,
-    video: { thumb: posterUrl(item.name), title: `${item.title} — Remotion component`, description: clip(item.description), file: videoUrl(item.name) },
-  })),
+  ...components.map((item) => {
+    const thumb = posterUrl(item.name);
+    const file = videoUrl(item.name);
+    return {
+      path: `/components/${item.name}`,
+      ...(thumb && file ? { video: { thumb, title: item.title, description: clip(item.description), file } } : {}),
+    };
+  }),
   { path: '/agents', lastmod: latest },
   ...harnesses.map((h) => ({ path: harnessPath(h), lastmod: latest })),
   { path: '/use-cases', lastmod: USE_CASES_UPDATED },
   ...useCases.map((u) => ({ path: useCasePath(u), lastmod: USE_CASES_UPDATED })),
   { path: '/skills', lastmod: '2026-11-20' },
-  { path: '/skills/product-launch-video', lastmod: '2026-11-20' },
+  ...directorySkills.map(skill => ({ path: skillPage(skill) })),
   { path: '/blog', lastmod: posts.map((p) => p.updated).sort().at(-1) },
   ...posts.map((p) => ({ path: postPath(p), lastmod: p.updated })),
   { path: '/support' },

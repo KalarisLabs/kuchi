@@ -42,7 +42,7 @@ def update_daily_stats():
     source = (ROOT / 'data/videos.json').read_bytes()
     videos = json.loads(source)
     path = ROOT / 'data/daily-stats.json'
-    history = json.loads(path.read_text()) if path.exists() else {'timeZone': 'America/Los_Angeles', 'snapshots': []}
+    history = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {'timeZone': 'America/Los_Angeles', 'snapshots': []}
     now = datetime.now(timezone.utc)
     today = now.astimezone(ZoneInfo(history['timeZone'])).date().isoformat()
     snapshot = {'date': today, 'videos': len(videos),
@@ -56,7 +56,7 @@ def update_daily_stats():
         # No git history (e.g. a plain copy of the repo): keep the recorded
         # observations rather than inventing new ones.
         history.setdefault('observations', [])
-    path.write_text(json.dumps(history, indent=2) + '\n')
+    path.write_text(json.dumps(history, indent=2) + '\n', encoding='utf-8')
     return path
 
 

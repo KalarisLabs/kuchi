@@ -30,7 +30,7 @@ class CollectionHistoryTest(unittest.TestCase):
         return subprocess.check_output(['git', *args], cwd=self.root, env=env)
 
     def commit(self, at):
-        (self.root / 'data/videos.json').write_text(json.dumps(self.videos))
+        (self.root / 'data/videos.json').write_text(json.dumps(self.videos), encoding='utf-8')
         self.run_git('add', 'data/videos.json')
         env = {**os.environ, 'GIT_AUTHOR_NAME': 'Test', 'GIT_COMMITTER_NAME': 'Test',
                'GIT_AUTHOR_EMAIL': 'test@example.invalid', 'GIT_COMMITTER_EMAIL': 'test@example.invalid',

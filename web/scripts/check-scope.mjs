@@ -10,8 +10,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const base = process.env.SCOPE_BASE ?? 'main';
 
 // Never edit (plan section 2). Prefix match on repo-relative, forward-slash paths.
+// The approved expansion also owns agent-service/, agent/skills/, and plugin skill bundles.
 const FORBIDDEN = [
-  'agent-service/', 'agent/', 'plugin/', 'server.json', 'directory-submission/',
+  'directory-submission/',
   'site-worker/', 'site/', 'data/', 'scripts/', 'videos/', 'previews/',
   'web/src/pages/relay/', 'web/src/pages/assets/', 'web/public/',
 ];

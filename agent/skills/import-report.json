@@ -1,0 +1,1249 @@
+{
+  "version": 1,
+  "sources": {
+    "AbubakrChan/product-launch-motion": {
+      "commit": "edbfb105382f21507bad895d8b5f6e0faa67487c"
+    },
+    "shadcn-labs/snapcn": {
+      "commit": "b5fb3ba23065074820dacd9278b7ea51e57ac1a9"
+    },
+    "Remocn/remocn": {
+      "commit": "dcb684f238c6217c7e6e6e96195d1b25def9a998"
+    },
+    "nexu-io/openmotion": {
+      "commit": "e71c2b6c21e99085bcd6e338b6f3af7a5b37a18c"
+    },
+    "motionvideohq/motionvideo.xyz": {
+      "commit": "d3ade9bed7caba74f224e227a59dcdfa894d032f"
+    },
+    "remotion-dev/skills": {
+      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd"
+    },
+    "anthropics/skills": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0"
+    },
+    "vercel-labs/agent-skills": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97"
+    }
+  },
+  "entries": [
+    {
+      "repo": "AbubakrChan/product-launch-motion",
+      "path": "SKILL.md",
+      "status": "imported",
+      "id": "upstream-launch-motion-product-launch-motion",
+      "license": "MIT",
+      "files": 6
+    },
+    {
+      "repo": "shadcn-labs/snapcn",
+      "path": "skills/remotion-explainer-video/SKILL.md",
+      "status": "imported",
+      "id": "upstream-snapcn-remotion-explainer-video",
+      "license": "MIT",
+      "files": 4
+    },
+    {
+      "repo": "shadcn-labs/snapcn",
+      "path": "skills/remotion-kinetic-typography/SKILL.md",
+      "status": "imported",
+      "id": "upstream-snapcn-remotion-kinetic-typography",
+      "license": "MIT",
+      "files": 4
+    },
+    {
+      "repo": "shadcn-labs/snapcn",
+      "path": "skills/remotion-launch-video/SKILL.md",
+      "status": "imported",
+      "id": "upstream-snapcn-remotion-launch-video",
+      "license": "MIT",
+      "files": 4
+    },
+    {
+      "repo": "shadcn-labs/snapcn",
+      "path": "skills/remotion-logo-animation/SKILL.md",
+      "status": "imported",
+      "id": "upstream-snapcn-remotion-logo-animation",
+      "license": "MIT",
+      "files": 4
+    },
+    {
+      "repo": "shadcn-labs/snapcn",
+      "path": "skills/remotion-motion-graphics/SKILL.md",
+      "status": "imported",
+      "id": "upstream-snapcn-remotion-motion-graphics",
+      "license": "MIT",
+      "files": 4
+    },
+    {
+      "repo": "shadcn-labs/snapcn",
+      "path": "skills/remotion-product-demo/SKILL.md",
+      "status": "imported",
+      "id": "upstream-snapcn-remotion-product-demo",
+      "license": "MIT",
+      "files": 4
+    },
+    {
+      "repo": "shadcn-labs/snapcn",
+      "path": "skills/snapcn/SKILL.md",
+      "status": "imported",
+      "id": "upstream-snapcn-snapcn",
+      "license": "MIT",
+      "files": 54
+    },
+    {
+      "repo": "Remocn/remocn",
+      "path": "plugins/remocn/skills/add/SKILL.md",
+      "status": "imported",
+      "id": "upstream-remocn-add",
+      "license": "MIT",
+      "files": 3
+    },
+    {
+      "repo": "Remocn/remocn",
+      "path": "plugins/remocn/skills/changelog/SKILL.md",
+      "status": "imported",
+      "id": "upstream-remocn-changelog",
+      "license": "MIT",
+      "files": 3
+    },
+    {
+      "repo": "Remocn/remocn",
+      "path": "plugins/remocn/skills/remocn/SKILL.md",
+      "status": "imported",
+      "id": "upstream-remocn-remocn",
+      "license": "MIT",
+      "files": 14
+    },
+    {
+      "repo": "Remocn/remocn",
+      "path": "plugins/remocn/skills/setup/SKILL.md",
+      "status": "imported",
+      "id": "upstream-remocn-setup",
+      "license": "MIT",
+      "files": 3
+    },
+    {
+      "repo": "Remocn/remocn",
+      "path": "plugins/remocn/skills/video/SKILL.md",
+      "status": "imported",
+      "id": "upstream-remocn-video",
+      "license": "MIT",
+      "files": 4
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-ad-script/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-ad-script",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-adaptive-layout/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-adaptive-layout",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-ai-assistant-tour/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-ai-assistant-tour",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-archive-collage/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-archive-collage",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-article-illustrations/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-article-illustrations",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-aurora-gradient/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-aurora-gradient",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-before-after/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-before-after",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-bilingual-captions/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-bilingual-captions",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-bold-type-poster/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-bold-type-poster",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-brandkit/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-brandkit",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-bubble-field/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-bubble-field",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-caption-styling/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-caption-styling",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-card-carousel/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-card-carousel",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-cards-and-text/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-cards-and-text",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-chalk-blueprint/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-chalk-blueprint",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-cinematic-logo/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-cinematic-logo",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-clay-explainer/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-clay-explainer",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-color-pop-poster/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-color-pop-poster",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-content-cover/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-content-cover",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-coral-title-cards/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-coral-title-cards",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-corner-frames/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-corner-frames",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-dark-premium-poster/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-dark-premium-poster",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-design-remix/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-design-remix",
+      "license": "Apache-2.0",
+      "files": 50
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-design-styles/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-design-styles",
+      "license": "Apache-2.0",
+      "files": 9
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-doc-promo/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-doc-promo",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-echo-stack-type/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-echo-stack-type",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-edit-to-script/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-edit-to-script",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-editorial-explainer/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-editorial-explainer",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-editorial-poster/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-editorial-poster",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-editorial-webinar/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-editorial-webinar",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-electric-impact-type/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-electric-impact-type",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-felt-stop-motion/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-felt-stop-motion",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-flat-beat/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-flat-beat",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-flat-card-explainer/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-flat-card-explainer",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-flat-lay-product/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-flat-lay-product",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-folder-pop/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-folder-pop",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-footage-to-handpainted/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-footage-to-handpainted",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-giant-flip-type/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-giant-flip-type",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-glitch-logo-sting/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-glitch-logo-sting",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-growth-teardown/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-growth-teardown",
+      "license": "Apache-2.0",
+      "files": 10
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-hand-drawn-explainer/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-hand-drawn-explainer",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-hidden-feature-demo/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-hidden-feature-demo",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-highlighter-notes/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-highlighter-notes",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-in-hand-product/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-in-hand-product",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-ink-ribbon/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-ink-ribbon",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-isometric-card-flight/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-isometric-card-flight",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-juicy-splash-poster/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-juicy-splash-poster",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-light-shadow-product/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-light-shadow-product",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-liquid-blob/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-liquid-blob",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-liquid-glass-logo/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-liquid-glass-logo",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-liquid-logo/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-liquid-logo",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-livestream-clips/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-livestream-clips",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-magnet-particles/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-magnet-particles",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-manifesto-pop/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-manifesto-pop",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-monochrome-magazine/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-monochrome-magazine",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-motion-graphic-placement/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-motion-graphic-placement",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-multi-clips-to-reels/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-multi-clips-to-reels",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-multicam-edit/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-multicam-edit",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-mystery-box-reveal/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-mystery-box-reveal",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-neon-outline-type/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-neon-outline-type",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-nova-intro/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-nova-intro",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-one-bit-dither/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-one-bit-dither",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-orange-unfiltered/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-orange-unfiltered",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-paper-collage-explainer/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-paper-collage-explainer",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-paper-diorama/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-paper-diorama",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-paper-map-journey/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-paper-map-journey",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-paper-stop-motion/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-paper-stop-motion",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-pastel-flat-2d/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-pastel-flat-2d",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-pixel-art-explainer/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-pixel-art-explainer",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-pop-style/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-pop-style",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-premium-halo/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-premium-halo",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-presenter-story/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-presenter-story",
+      "license": "Apache-2.0",
+      "files": 6
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-push-in-type/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-push-in-type",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-quantum-particles/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-quantum-particles",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-red-pen-archive/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-red-pen-archive",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-relight-reveal/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-relight-reveal",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-retro-flat-scene/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-retro-flat-scene",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-retro-print-poster/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-retro-print-poster",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-ring-mask-reveal/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-ring-mask-reveal",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-runway-rebel/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-runway-rebel",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-sale-carousel/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-sale-carousel",
+      "license": "Apache-2.0",
+      "files": 9
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-sale-countdown/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-sale-countdown",
+      "license": "Apache-2.0",
+      "files": 9
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-sale-promo/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-sale-promo",
+      "license": "Apache-2.0",
+      "files": 9
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-shortlist-shorts/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-shortlist-shorts",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-shot-breakdown/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-shot-breakdown",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-shutter-bands/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-shutter-bands",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-smooth-wipes/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-smooth-wipes",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-spec-sheet/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-spec-sheet",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-splash-float-product/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-splash-float-product",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-split-slot-type/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-split-slot-type",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-step-by-step-tutorial/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-step-by-step-tutorial",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-sticker-bounce/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-sticker-bounce",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-sticker-peel/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-sticker-peel",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-storyboard-to-motion/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-storyboard-to-motion",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-storybook-myth/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-storybook-myth",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-surreal-3d-poster/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-surreal-3d-poster",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-talking-head-recreation/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-talking-head-recreation",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-time-freeze/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-time-freeze",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-translucent-glass/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-translucent-glass",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-velocity-lines/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-velocity-lines",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-website-launch/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-website-launch",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-whiteboard-doodle/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-whiteboard-doodle",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-whiteboard-marker/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-whiteboard-marker",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "library/skills/openmotion-wireframe-style/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-wireframe-style",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "skills/openmotion-design/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-design",
+      "license": "Apache-2.0",
+      "files": 7
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "skills/openmotion-director/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-director",
+      "license": "Apache-2.0",
+      "files": 8
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "skills/openmotion-game/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-game",
+      "license": "Apache-2.0",
+      "files": 24
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "skills/openmotion-media/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-media",
+      "license": "Apache-2.0",
+      "files": 14
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "skills/openmotion-production/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-production",
+      "license": "Apache-2.0",
+      "files": 19
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "skills/openmotion-recreate/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-recreate",
+      "license": "Apache-2.0",
+      "files": 13
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "skills/openmotion-template-to-video/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-template-to-video",
+      "license": "Apache-2.0",
+      "files": 9
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "skills/openmotion-video-to-template/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion-video-to-template",
+      "license": "Apache-2.0",
+      "files": 7
+    },
+    {
+      "repo": "nexu-io/openmotion",
+      "path": "skills/openmotion/SKILL.md",
+      "status": "imported",
+      "id": "upstream-openmotion-openmotion",
+      "license": "Apache-2.0",
+      "files": 3
+    },
+    {
+      "repo": "motionvideohq/motionvideo.xyz",
+      "path": ".agents/skills/cinematic-shot/SKILL.md",
+      "status": "imported",
+      "id": "upstream-motionvideo-cinematic-shot",
+      "license": "MIT",
+      "files": 5
+    },
+    {
+      "repo": "motionvideohq/motionvideo.xyz",
+      "path": "apps/web/content/skill.md",
+      "status": "imported",
+      "id": "upstream-motionvideo-motionvideo",
+      "license": "MIT",
+      "files": 3
+    },
+    {
+      "repo": "remotion-dev/skills",
+      "path": "skills/remotion-best-practices/SKILL.md",
+      "status": "excluded",
+      "reason": "No verified MIT or Apache-2.0 grant for this skill."
+    },
+    {
+      "repo": "remotion-dev/skills",
+      "path": "skills/remotion-captions/SKILL.md",
+      "status": "excluded",
+      "reason": "No verified MIT or Apache-2.0 grant for this skill."
+    },
+    {
+      "repo": "remotion-dev/skills",
+      "path": "skills/remotion-create/SKILL.md",
+      "status": "excluded",
+      "reason": "No verified MIT or Apache-2.0 grant for this skill."
+    },
+    {
+      "repo": "remotion-dev/skills",
+      "path": "skills/remotion-docs/SKILL.md",
+      "status": "excluded",
+      "reason": "No verified MIT or Apache-2.0 grant for this skill."
+    },
+    {
+      "repo": "remotion-dev/skills",
+      "path": "skills/remotion-elements/SKILL.md",
+      "status": "excluded",
+      "reason": "No verified MIT or Apache-2.0 grant for this skill."
+    },
+    {
+      "repo": "remotion-dev/skills",
+      "path": "skills/remotion-interactivity/SKILL.md",
+      "status": "excluded",
+      "reason": "No verified MIT or Apache-2.0 grant for this skill."
+    },
+    {
+      "repo": "remotion-dev/skills",
+      "path": "skills/remotion-license/SKILL.md",
+      "status": "excluded",
+      "reason": "No verified MIT or Apache-2.0 grant for this skill."
+    },
+    {
+      "repo": "remotion-dev/skills",
+      "path": "skills/remotion-maps/SKILL.md",
+      "status": "excluded",
+      "reason": "No verified MIT or Apache-2.0 grant for this skill."
+    },
+    {
+      "repo": "remotion-dev/skills",
+      "path": "skills/remotion-markup/SKILL.md",
+      "status": "excluded",
+      "reason": "No verified MIT or Apache-2.0 grant for this skill."
+    },
+    {
+      "repo": "remotion-dev/skills",
+      "path": "skills/remotion-multimedia/SKILL.md",
+      "status": "excluded",
+      "reason": "No verified MIT or Apache-2.0 grant for this skill."
+    },
+    {
+      "repo": "remotion-dev/skills",
+      "path": "skills/remotion-render/SKILL.md",
+      "status": "excluded",
+      "reason": "No verified MIT or Apache-2.0 grant for this skill."
+    },
+    {
+      "repo": "remotion-dev/skills",
+      "path": "skills/remotion-saas/SKILL.md",
+      "status": "excluded",
+      "reason": "No verified MIT or Apache-2.0 grant for this skill."
+    },
+    {
+      "repo": "remotion-dev/skills",
+      "path": "skills/remotion-studio/SKILL.md",
+      "status": "excluded",
+      "reason": "No verified MIT or Apache-2.0 grant for this skill."
+    },
+    {
+      "repo": "remotion-dev/skills",
+      "path": "skills/remotion-upgrade/SKILL.md",
+      "status": "excluded",
+      "reason": "No verified MIT or Apache-2.0 grant for this skill."
+    },
+    {
+      "repo": "anthropics/skills",
+      "path": "skills/algorithmic-art/SKILL.md",
+      "status": "imported",
+      "id": "upstream-anthropic-algorithmic-art",
+      "license": "Apache-2.0",
+      "files": 6
+    },
+    {
+      "repo": "anthropics/skills",
+      "path": "skills/brand-guidelines/SKILL.md",
+      "status": "imported",
+      "id": "upstream-anthropic-brand-guidelines",
+      "license": "Apache-2.0",
+      "files": 4
+    },
+    {
+      "repo": "anthropics/skills",
+      "path": "skills/canvas-design/SKILL.md",
+      "status": "imported",
+      "id": "upstream-anthropic-canvas-design",
+      "license": "Apache-2.0",
+      "files": 31
+    },
+    {
+      "repo": "anthropics/skills",
+      "path": "skills/frontend-design/SKILL.md",
+      "status": "imported",
+      "id": "upstream-anthropic-frontend-design",
+      "license": "Apache-2.0",
+      "files": 4
+    },
+    {
+      "repo": "anthropics/skills",
+      "path": "skills/mcp-builder/SKILL.md",
+      "status": "imported",
+      "id": "upstream-anthropic-mcp-builder",
+      "license": "Apache-2.0",
+      "files": 12
+    },
+    {
+      "repo": "anthropics/skills",
+      "path": "skills/skill-creator/SKILL.md",
+      "status": "imported",
+      "id": "upstream-anthropic-skill-creator",
+      "license": "Apache-2.0",
+      "files": 20
+    },
+    {
+      "repo": "anthropics/skills",
+      "path": "skills/slack-gif-creator/SKILL.md",
+      "status": "imported",
+      "id": "upstream-anthropic-slack-gif-creator",
+      "license": "Apache-2.0",
+      "files": 9
+    },
+    {
+      "repo": "anthropics/skills",
+      "path": "skills/theme-factory/SKILL.md",
+      "status": "imported",
+      "id": "upstream-anthropic-theme-factory",
+      "license": "Apache-2.0",
+      "files": 14
+    },
+    {
+      "repo": "anthropics/skills",
+      "path": "skills/web-artifacts-builder/SKILL.md",
+      "status": "imported",
+      "id": "upstream-anthropic-web-artifacts-builder",
+      "license": "Apache-2.0",
+      "files": 6
+    },
+    {
+      "repo": "anthropics/skills",
+      "path": "skills/webapp-testing/SKILL.md",
+      "status": "imported",
+      "id": "upstream-anthropic-webapp-testing",
+      "license": "Apache-2.0",
+      "files": 5
+    },
+    {
+      "repo": "vercel-labs/agent-skills",
+      "path": "skills/composition-patterns/SKILL.md",
+      "status": "imported",
+      "id": "upstream-vercel-vercel-composition-patterns",
+      "license": "MIT",
+      "files": 16
+    },
+    {
+      "repo": "vercel-labs/agent-skills",
+      "path": "skills/react-best-practices/SKILL.md",
+      "status": "imported",
+      "id": "upstream-vercel-vercel-react-best-practices",
+      "license": "MIT",
+      "files": 78
+    },
+    {
+      "repo": "vercel-labs/agent-skills",
+      "path": "skills/react-view-transitions/SKILL.md",
+      "status": "imported",
+      "id": "upstream-vercel-vercel-react-view-transitions",
+      "license": "MIT",
+      "files": 11
+    },
+    {
+      "repo": "vercel-labs/agent-skills",
+      "path": "skills/web-design-guidelines/SKILL.md",
+      "status": "excluded",
+      "reason": "No verified MIT or Apache-2.0 grant for this skill."
+    }
+  ]
+}

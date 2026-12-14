@@ -1,3 +1,17 @@
+# Authorized expansion — 12 December 2026
+
+The user approved the Kuchi expansion plan in this chat. This authorizes edits to the
+Astro frontend, agent-service, agent skills, plugin skill bundles, import tooling,
+third-party license notices, and narrowly scoped tests/configuration needed for
+the component catalog, Skills directory, browser editor, MCP Apps and protocol
+compatibility, sponsors, and the homepage changes. The historical migration
+boundaries below describe the earlier project phase. This expansion supersedes
+those boundaries for these deliverables.
+
+Preserve the homepage animated movie wall, native scrolling, established tool names,
+connection links, existing discovery endpoints, and the Cloudflare route ownership.
+Verify builds and tests locally. Deployment remains a separate user decision.
+
 # Kuchi frontend migration plan
 
 Status (2026-11-13): **S0-S2 done.** Libraries installed; every page and static section is an Astro component; the old

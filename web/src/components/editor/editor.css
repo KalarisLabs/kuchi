@@ -1,0 +1,544 @@
+.ke {
+  --ke-line: var(--k-line, #ddd);
+  --ke-panel: var(--k-paper, #fff);
+  --ke-soft: var(--k-wash, #f5f5f5);
+  color: var(--k-ink, #171717);
+  font-family: var(--k-sans, Inter, sans-serif);
+}
+.ke button,
+.ke select,
+.ke input,
+.ke textarea {
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--ke-line);
+  border-radius: 7px;
+  background: var(--ke-panel);
+}
+.ke button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 8px 12px;
+  min-height: 36px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.ke button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.ke button:focus-visible,
+.ke input:focus-visible,
+.ke select:focus-visible,
+.ke textarea:focus-visible {
+  outline: 2px solid #9270e5;
+  outline-offset: 3px;
+}
+.ke button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.ke button.ke-primary {
+  background: var(--k-ink, #171717);
+  color: var(--k-paper, #fff);
+  border-color: var(--k-ink, #171717);
+}
+.ke input,
+.ke textarea,
+.ke select {
+  padding: 8px 10px;
+  min-width: 0;
+}
+.ke input[type="color"] {
+  padding: 3px;
+  width: 100%;
+  height: 38px;
+}
+.ke input[type="range"] {
+  accent-color: #9270e5;
+  padding: 0;
+  border: 0;
+}
+.ke h2 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 16px;
+}
+.ke-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+.ke-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 24px;
+  border-block: 1px solid var(--ke-line);
+}
+.ke-project-title input {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 18px;
+  max-width: 240px;
+}
+.ke-summary {
+  font-family: var(--k-mono, monospace);
+  font-size: 12px;
+  color: var(--k-muted, #737373);
+}
+.ke-tools {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+.ke-tools select {
+  max-width: 160px;
+}
+.ke-workspace {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr) 264px;
+  min-height: 0;
+}
+.ke-library,
+.ke-properties {
+  padding: 20px;
+  background: var(--ke-panel);
+}
+.ke-library {
+  border-right: 1px solid var(--ke-line);
+}
+.ke-library input {
+  width: 100%;
+}
+.ke-muted {
+  color: var(--k-muted, #737373);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.ke-component-list {
+  display: grid;
+  gap: 9px;
+  margin: 14px 0;
+}
+.ke-component-list button {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+}
+.ke-component-art {
+  display: grid;
+  place-items: center;
+  height: 34px;
+  background: var(--ke-soft);
+  border-radius: 8px;
+  color: var(--k-ink);
+}
+.ke-component-list button:hover:not(:disabled) {
+  border-color: var(--k-muted);
+  background: var(--ke-soft);
+}
+.ke-tools select, .ke-library input { font-size: 13px; min-height: 36px; }
+.ke-tools button:hover:not(:disabled), .ke-property-actions button:hover {
+  border-color: var(--k-muted);
+}
+.ke-empty { gap: 12px; font-size: 14px; }
+.ke-empty p, .ke-library p { margin: 0; }
+.ke-library p { margin-top: 8px; }
+.ke button svg { flex-shrink: 0; }
+.ke-component-list small {
+  color: var(--k-muted, #737373);
+  font-size: 11px;
+}
+.ke-catalog-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: inherit;
+  font-weight: 550;
+  text-decoration: none;
+  margin-top: 6px;
+}
+.ke-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(16px, 2vw, 28px);
+  background: var(--ke-soft);
+  min-width: 0;
+}
+.ke-preview-shell {
+  max-height: 60vh;
+  width: 100%;
+  max-width: 1080px;
+  margin: auto;
+  background: #151515;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 8px 30px #0002;
+}
+.ke-preview-shell [data-remotion-player] {
+  isolation: isolate;
+}
+.ke-empty {
+  color: #a3a3a3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  height: 100%;
+  min-height: 120px;
+  text-align: center;
+  padding: 20px;
+}
+
+.ke-preview-error {
+  color: #fff;
+  padding: 24px;
+}
+.ke-preview-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  padding-top: 18px;
+  color: var(--k-muted, #737373);
+}
+.ke-preview-controls label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ke-properties {
+  border-left: 1px solid var(--ke-line);
+  font-size: 13px;
+}
+.ke-properties > label,
+.ke-export-dialog > label:not(.ke-check) {
+  display: grid;
+  gap: 5px;
+  margin: 12px 0;
+}
+.ke-properties input,
+.ke-properties textarea,
+.ke-properties select {
+  width: 100%;
+  box-sizing: border-box;
+}
+.ke-property-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+.ke-timeline-section {
+  border-top: 1px solid var(--ke-line);
+  padding: 18px 24px 10px;
+}
+.ke-timeline-tools {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.ke-timeline-tools h2 {
+  margin: 0 auto 0 0;
+}
+.ke-timeline-tools label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.ke-timeline-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--ke-line);
+  border-radius: 8px;
+  background: var(--ke-soft);
+}
+.ke-timeline {
+  position: relative;
+  min-height: 114px;
+}
+.ke-ruler {
+  height: 26px;
+  position: relative;
+  border-bottom: 1px solid var(--ke-line);
+  cursor: pointer;
+}
+.ke-ruler > span {
+  position: absolute;
+  font-size: 10px;
+  color: var(--k-muted, #737373);
+  padding-left: 4px;
+  line-height: 24px;
+}
+.ke-clips {
+  display: flex;
+  align-items: stretch;
+  padding: 8px 0;
+  min-height: 82px;
+}
+.ke-clips button {
+  flex-shrink: 0;
+  text-align: left;
+  color: #fff;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 5px;
+  padding: 10px 8px;
+  white-space: nowrap;
+}
+.ke-clips button.is-selected {
+  border-color: #b69ae8;
+  box-shadow: inset 0 0 0 1px #b69ae8;
+}
+.ke-clips button span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+}
+.ke-clips small {
+  font-family: var(--k-mono, monospace);
+  opacity: 0.65;
+}
+.ke-playhead {
+  position: absolute;
+  width: 1px;
+  background: #ed745f;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+.ke-playhead::before {
+  content: "";
+  display: block;
+  width: 8px;
+  height: 8px;
+  background: #ed745f;
+  transform: translateX(-3px);
+}
+.ke-timeline-hint {
+  margin: 10px 0 0;
+}
+.ke-scrubber {
+  display: block;
+  margin-top: 10px;
+}
+.ke-scrubber input {
+  width: 100%;
+}
+.ke-audio {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 18px 24px;
+  margin-top: 12px;
+  border-block: 1px solid var(--ke-line);
+  font-size: 12px;
+}
+.ke-audio > label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ke-audio input[type="number"] {
+  width: 85px;
+}
+.ke-file-label {
+  font-size: 12px;
+  display: grid;
+  gap: 6px;
+}
+.ke-file-label input[type="file"] {
+  max-width: 210px;
+  padding: 4px;
+  font-size: 11px;
+}
+.ke-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 10px 24px;
+  font-size: 12px;
+  color: var(--k-muted, #737373);
+}
+.ke-status p {
+  margin: 0;
+}
+.ke-status > span {
+  white-space: nowrap;
+}
+.ke-export-dialog {
+  width: min(520px, calc(100vw - 40px));
+  padding: 26px;
+  border: 1px solid var(--ke-line);
+  border-radius: 16px;
+  background: var(--ke-panel);
+  color: var(--k-ink, #171717);
+  line-height: 1.6;
+  font-size: 14px;
+  box-shadow: 0 20px 80px #0005;
+}
+.ke-export-dialog::backdrop {
+  background: #0009;
+}
+.ke-export-dialog h2 {
+  font-size: 22px;
+}
+.ke-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 16px 0;
+}
+.ke-check input {
+  margin-top: 4px;
+}
+.ke-export-progress {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 18px 22px;
+  border-radius: 12px;
+  background: var(--ke-panel);
+  border: 1px solid var(--ke-line);
+  box-shadow: 0 10px 60px #0004;
+}
+.ke-export-progress label {
+  display: grid;
+  gap: 6px;
+}
+@media (min-width: 1101px) {
+  .ke-properties { max-height: max(520px, 62vh); overflow-y: auto; }
+  .ke-properties > label { margin: 10px 0; }
+  .ke-properties textarea { min-height: 60px; height: 64px; resize: vertical; }
+  .ke-library, .ke-properties { padding: 16px 20px; }
+  .ke-property-actions { margin-top: 14px; }
+  .ke-preview-shell { max-height: min(54vh, 607px); }
+}
+@media (max-width: 1100px) {
+  .ke-workspace {
+    grid-template-columns: 226px minmax(0, 1fr);
+  }
+  .ke-properties {
+    grid-column: 1/-1;
+    border: 0;
+    border-top: 1px solid var(--ke-line);
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .ke-properties > h2 {
+    flex-basis: 100%;
+  }
+  .ke-properties > label {
+    width: 180px;
+    margin: 0;
+  }
+  .ke-properties > p {
+    margin: 0;
+  }
+  .ke-property-actions {
+    margin: 0;
+  }
+  .ke-stage {
+    padding: 20px;
+  }
+}
+@media (max-width: 680px) {
+  .ke-toolbar {
+    padding: 12px 16px;
+    gap: 8px;
+  }
+  .ke-tools {
+    margin-left: 0;
+    gap: 6px;
+  }
+  .ke-tools button {
+    font-size: 12px;
+    padding: 7px 9px;
+  }
+  .ke-tools select {
+    font-size: 12px;
+  }
+  .ke-workspace {
+    display: flex;
+    flex-direction: column;
+  }
+  .ke-library {
+    order: 1;
+    border: 0;
+    border-top: 1px solid var(--ke-line);
+  }
+  .ke-component-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ke-component-list button {
+    grid-template-columns: 32px minmax(0, 1fr);
+    font-size: 12px;
+    gap: 6px;
+    padding: 8px;
+  }
+  .ke-component-list small {
+    display: none;
+  }
+  .ke-component-art {
+    height: 32px;
+    font-size: 18px;
+  }
+  .ke-stage {
+    order: 0;
+    min-height: 280px;
+    padding: 16px;
+  }
+  .ke-properties {
+    order: 2;
+    padding: 18px 16px;
+  }
+  .ke-properties > label {
+    width: calc(50% - 8px);
+  }
+  .ke-timeline-section,
+  .ke-audio {
+    padding-inline: 16px;
+  }
+  .ke-status {
+    display: block;
+    padding: 12px 16px;
+  }
+  .ke-status > span {
+    display: block;
+    margin-top: 4px;
+  }
+  .ke-preview-controls {
+    font-size: 11px;
+  }
+  .ke-timeline-tools input {
+    width: 90px;
+  }
+}

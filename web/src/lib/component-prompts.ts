@@ -18,7 +18,15 @@ export const COMPONENTS_SETUP_PROMPT = `Set up Kuchi's Remotion video components
 5. Use it in a composition with my own text, colours and assets, and start npx remotion studio so I can preview it.`;
 
 /** Installs one component, in any agent that can run a command. */
-export const componentPrompt = (name: string, title: string) => `Add the "${title}" video component from Kuchi to this Remotion project.
+export const componentPrompt = (name: string, title: string, framework = 'remotion') => framework === 'html'
+  ? `Add the "${title}" HTML composition from Kuchi to this project.
+
+Run: npx shadcn@latest add ${SITE}/r/${name}.json
+It copies the HTML, supporting source files, and licence notices. Read the registry item's docs and source before integrating it, preserving relative paths to its supporting files.
+
+Use my own text, colours and assets in place of the sample content. Serve the composition through this project's existing development server and open its HTML route so I can preview it. Follow any documented browser and rendering requirements.
+If the Kuchi MCP server (${MCP}) is connected, read the usage notes with kuchi_get_component, name "${name}".`
+  : `Add the "${title}" video component from Kuchi to this Remotion project.
 
 Run: npx shadcn@latest add ${SITE}/r/${name}.json
 It copies the source and everything it depends on. If this is not a Remotion project yet, create one with npx create-video@latest first.

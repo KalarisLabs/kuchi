@@ -16,6 +16,10 @@ export default defineConfig({
 
   vite: {
     plugins: [tailwindcss()],
+    // Registry files are distributed as source, rather than executed by this app.
+    optimizeDeps: {
+      entries: ['src/pages/**/*.astro', 'src/components/**/*.{tsx,jsx}', '!src/registry/**'],
+    },
   },
 
   // Scope viewport prefetch to primary navigation. Galleries can have hundreds of links.

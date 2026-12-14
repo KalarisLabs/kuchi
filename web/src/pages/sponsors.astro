@@ -1,0 +1,68 @@
+---
+import black from '../assets/kalaris-wordmark-black.webp';
+import white from '../assets/kalaris-wordmark-white.webp';
+import { ArrowUpRight, Gem, Medal, Mail } from 'lucide-react';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { CONTACT_EMAIL } from '../lib/legal';
+
+export const prerender = true;
+const diamond = [
+  {name:'Shogun AI', url:'https://shogunai.si'},
+  {name:'Svara', url:'https://svaravoice.com'},
+  {name:'AMEND', url:'https://amend.co.in'},
+];
+const gold = [{name:'dialit.ai', url:'https://dialit.ai'}];
+---
+<BaseLayout title="Sponsors · Kuchi" description="The sponsors supporting Kuchi’s open component library, agent skills, and video tools.">
+  <a class="skip-link" href="#sponsors-title">Skip to sponsors</a>
+  <SiteHeader />
+  <main class="sponsors-page">
+    <header>
+      <a class="backed" href="https://kalarislabs.com" target="_blank" rel="noopener">
+        Backed by
+        <img class="light" src={black.src} width="108" height="36" alt="Kalaris Labs" />
+        <img class="dark" src={white.src} width="108" height="36" alt="Kalaris Labs" />
+      </a>
+      <h1 id="sponsors-title">Sponsors</h1>
+      <p>Our sponsors help keep Kuchi’s components, skills and video tools free for everyone.</p>
+    </header>
+    {[{title:'Diamond', entries:diamond, Icon:Gem}, {title:'Gold', entries:gold, Icon:Medal}].map(({title, entries, Icon}) => (
+      <section aria-label={title + ' sponsors'}>
+        <h2><Icon size={19} strokeWidth={1.8} color={title === 'Gold' ? '#c58b16' : '#658afa'} aria-hidden="true" />{title}</h2>
+        <ul>{entries.map(sponsor => (
+          <li><a href={sponsor.url} target="_blank" rel="sponsored noopener">
+            {sponsor.name}<ArrowUpRight size={16} aria-hidden="true"/>
+          </a></li>
+        ))}</ul>
+      </section>
+    ))}
+    <section class="support">
+      <div><h2>Become a sponsor</h2><p>Talk to us about sponsorship and recognition on Kuchi.</p></div>
+      <a href={'mailto:' + CONTACT_EMAIL + '?subject=Kuchi%20sponsorship'}><Mail size={16} aria-hidden="true"/>Get in touch</a>
+    </section>
+  </main>
+  <SiteFooter />
+</BaseLayout>
+<style>
+  .sponsors-page { width:min(940px, 100% - 40px); margin:clamp(32px,5vw,76px) auto 96px; color:var(--k-ink); }
+  .sponsors-page a { color:inherit; text-decoration:none; }
+  .backed { display:inline-flex; align-items:center; gap:12px; font-size:14px; font-weight:500; }
+  .backed img { width:108px; height:36px; object-fit:contain; }
+  .dark, :global([data-theme="dark"]) .light { display:none; }
+  :global([data-theme="dark"]) .dark { display:block; }
+  h1 { font-size:clamp(44px,6vw,72px); line-height:1.05; font-weight:600; letter-spacing:-.04em; margin:24px 0 14px; }
+  p { margin:0; line-height:1.55; color:var(--k-muted); }
+  header p { font-size:clamp(16px,2vw,19px); max-width:49ch; text-wrap:balance; }
+  section { margin-top:40px; }
+  h2 { display:flex; align-items:center; gap:9px; margin:0 0 16px; font-size:18px; font-weight:550; letter-spacing:-.02em; }
+  ul { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; padding:0; margin:0; list-style:none; }
+  li a { position:relative; display:grid; place-items:center; height:116px; background:var(--k-wash); border:1px solid var(--k-line); border-radius:14px; font-size:clamp(22px,3vw,30px); letter-spacing:-.035em; font-weight:650; }
+  li a :global(svg) { position:absolute; right:14px; top:14px; color:var(--k-muted); }
+  li a:hover { border-color:var(--k-muted); }
+  .support { border-top:1px solid var(--k-line); padding-top:32px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px; }
+  .support h2 { font-size:24px; margin-bottom:6px; }
+  .support a { display:inline-flex; align-items:center; gap:9px; background:var(--k-ink); color:var(--k-paper); border-radius:30px; padding:13px 20px; font-size:14px; font-weight:550; }
+  @media(max-width:640px){ ul { grid-template-columns:1fr; gap:10px; } li a { height:84px; } section { margin-top:30px; } }
+</style>

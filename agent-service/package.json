@@ -1,6 +1,6 @@
 {
   "name": "kuchi-mcp-server",
-  "version": "1.4.2",
+  "version": "1.5.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,9 +9,12 @@
     "test": "node --test test/*.test.mjs",
     "build:skills": "node scripts/build-skills.mjs",
     "verify:live": "node scripts/verify-live.mjs",
-    "check:registries": "node scripts/check-registries.mjs"
+    "check:registries": "node scripts/check-registries.mjs",
+    "build:apps": "node scripts/build-app.mjs",
+    "build:upstream-skills": "node scripts/build-upstream-skills.mjs"
   },
   "dependencies": {
+    "@modelcontextprotocol/ext-apps": "2.0.4",
     "@modelcontextprotocol/server": "2.4.0",
     "@posthog/mcp": "1.2.1",
     "agents": "0.33.0",

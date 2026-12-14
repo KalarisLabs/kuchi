@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import VideoEditor from '../components/editor/VideoEditor';
+export const prerender=true;
+const licenseKey=import.meta.env.PUBLIC_REMOTION_LICENSE_KEY ?? '';
+---
+<BaseLayout title="Video editor · Kuchi" description="Build a launch video in your browser with editable components, your images, and audio. Save projects locally and export MP4.">
+  <SiteHeader />
+  <main id="editor-main">
+    <h1 class="editor-page-title">Video editor</h1>
+    <VideoEditor client:only="react" publicLicenseKey={licenseKey}>
+      <p slot="fallback" class="editor-loading">Loading the video editor…</p>
+    </VideoEditor>
+    <noscript><p>The editor needs JavaScript. Browse <a href="/components">installable components</a> and <a href="/skills">video skills</a>.</p></noscript>
+  </main>
+</BaseLayout>
+<style>
+  .editor-page-title { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .editor-loading { padding: 40px 24px; }
+</style>
+<script>
+  import '../scripts/analytics.mjs';
+</script>

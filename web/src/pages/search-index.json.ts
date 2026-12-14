@@ -6,6 +6,7 @@ import { components, categoryLabels, posterUrl } from '../lib/components-catalog
 import { videoPath } from '../lib/video-links.js';
 import { harnesses, harnessPath } from '../lib/harnesses';
 import { posts, postPath } from '../lib/blog';
+import { directorySkills, skillPage } from '../lib/skill-directory';
 import { useCaseSearchEntries } from '../lib/use-cases';
 
 export const prerender = true;
@@ -26,13 +27,15 @@ export interface SearchEntry {
 }
 
 const pages: SearchEntry[] = [
+  { k: 'page', t: 'Video editor', s: 'Compose components, edit timing, and export a video in your browser', h: '/editor', w: 'timeline composition edit export mp4' },
+  { k: 'page', t: 'Sponsors', s: 'Support Kuchi and meet our sponsors', h: '/sponsors', w: 'diamond gold sponsorship kalaris labs' },
   { k: 'page', t: 'Home', s: 'Kuchi — launch-video references for your agent', h: '/', w: 'start landing' },
   { k: 'page', t: 'All launch videos', s: 'Browse, filter and sort every reference', h: '/videos', w: 'gallery collection archive browse' },
   { k: 'page', t: 'Video components', s: `${components.length} copy-paste Remotion components`, h: '/components', w: 'registry shadcn remotion library' },
   { k: 'page', t: 'Connect your agent', s: 'Add the Kuchi MCP to Claude, ChatGPT, Codex, Cursor', h: '/#connect', w: 'mcp install claude codex cursor chatgpt agent setup' },
   { k: 'page', t: 'Agent guides', s: 'Make a launch video with Claude Code, Codex, Cursor and more', h: '/agents', w: 'harness guide how to setup install mcp' },
   { k: 'page', t: 'Product launch video skill', s: 'Install the skill that makes a launch video end to end', h: '/skills/product-launch-video', w: 'skill install npx skills claude code codex agent skill launch promo teaser' },
-  { k: 'page', t: 'Agent skills', s: 'Every Kuchi skill: launch video, Remotion, sound, audio check', h: '/skills', w: 'skills install skill.md remotion sound audio' },
+  { k: 'page', t: 'Agent skills', s: 'Motion and creative workflows, public source skills and your GitHub collection', h: '/skills', w: 'skills install skill.md remotion sound audio' },
   { k: 'page', t: 'Blog', s: 'Guides to launch videos with AI agents', h: '/blog', w: 'articles guides posts how to' },
   ...useCaseSearchEntries(),
   ...posts.map((p): SearchEntry => ({ k: 'page', t: p.heading, s: p.summary, h: postPath(p), w: `blog ${p.keywords.join(' ')}` })),
@@ -71,6 +74,6 @@ const parts: SearchEntry[] = components.map((item) => ({
 }));
 
 export const GET: APIRoute = () =>
-  new Response(JSON.stringify([...pages, ...agents, ...videos, ...parts]), {
+  new Response(JSON.stringify([...pages, ...agents, ...videos, ...parts, ...directorySkills.filter(skill => skill.id !== 'kuchi-product-launch-video').map((skill): SearchEntry => ({ k: 'page', t: skill.title, s: `Skill · ${skill.repo} · ${skill.license}`, h: skillPage(skill), w: `${skill.originalName} ${skill.category} ${skill.summary}` }))]), {
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
   });

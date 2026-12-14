@@ -1,0 +1,59 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import SkillMarkdown from '../../components/SkillMarkdown.astro';
+import { directorySkills, readSkillFile, skillContent, skillSource, type DirectorySkill } from '../../lib/skill-directory';
+
+export const prerender = true;
+export const getStaticPaths: GetStaticPaths = () => directorySkills.filter(skill => skill.id !== 'kuchi-product-launch-video').map(skill => ({ params: { id: skill.id }, props: { skill } }));
+interface Props { skill: DirectorySkill }
+const { skill } = Astro.props;
+const markdown = await readSkillFile(skill.id, 'SKILL.md') ?? '';
+const description = skill.summary.slice(0, 280);
+---
+<BaseLayout title={`${skill.title} · Skills · Kuchi`} description={description} jsonLd={{ '@context': 'https://schema.org', '@type': 'CreativeWork', name: skill.title, description, license: `https://spdx.org/licenses/${skill.license}.html`, author: { '@type': 'Organization', name: skill.repo.split('/')[0] } }}>
+  <SiteHeader />
+  <main class="document skill-detail">
+    <a href="/skills">← Skills</a>
+    <header>
+      <p class="skill-origin">{skill.source} · {skill.license}</p>
+      <h1>{skill.title}</h1>
+      <p>{skill.summary}</p>
+      <p>Original skill <code>{skill.originalName}</code> by <a href={`https://github.com/${skill.repo}`}>{skill.repo}</a>.</p>
+      <p>{skill.prerequisites}</p>
+      <div class="skill-command"><code>{skill.installCommand}</code><button type="button" data-copy-skill={skill.installCommand}>Copy install command</button></div>
+      <p class="skill-links"><a href={skillSource(skill)} target="_blank" rel="noopener noreferrer">Upstream source ↗</a><a href={skillContent(skill)} download={`${skill.originalName}.md`}>Download SKILL.md</a></p>
+      {skill.commit && <p class="skill-revision">Pinned revision <code>{skill.commit}</code></p>}
+    </header>
+    <details>
+      <summary>Supporting files ({skill.files.length})</summary>
+      <ul>{skill.files.map(file => <li><a href={skillContent(skill, file)}>{file}</a></li>)}</ul>
+    </details>
+    <article aria-label="Skill instructions"><SkillMarkdown text={markdown} /></article>
+    <p role="status" data-skill-copy-status></p>
+  </main>
+  <SiteFooter />
+  <script>
+    document.querySelector<HTMLButtonElement>('[data-copy-skill]')?.addEventListener('click', async event => {
+      const button = event.currentTarget as HTMLButtonElement;
+      const status = document.querySelector('[data-skill-copy-status]');
+      try { await navigator.clipboard.writeText(button.dataset.copySkill ?? ''); button.textContent = 'Copied'; if (status) status.textContent = 'Install command copied.'; }
+      catch { if (status) status.textContent = 'Select the install command and copy it manually.'; }
+    });
+  </script>
+</BaseLayout>
+<style>
+  .skill-detail { max-width: 1040px; padding-top: 36px; padding-bottom: 80px; }
+  .skill-detail header { margin: 30px 0; }
+  .skill-detail h1 { font-size: clamp(32px, 5vw, 56px); line-height: 1.12; margin: 12px 0 20px; letter-spacing: -.04em; }
+  .skill-origin, .skill-revision { font-size: 13px; color: var(--k-muted); overflow-wrap: anywhere; }
+  .skill-command { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 16px; border: 1px solid var(--k-line); background: var(--k-wash); border-radius: 10px; }
+  .skill-command code { overflow-wrap: anywhere; flex: 1; }
+  .skill-command button { border: 1px solid var(--k-line); border-radius: 7px; background: var(--k-paper); padding: 7px 12px; }
+  .skill-links { display: flex; flex-wrap: wrap; gap: 20px; }
+  details { padding: 18px; border: 1px solid var(--k-line); border-radius: 10px; margin-bottom: 30px; }
+  summary { cursor: pointer; }
+  details ul { overflow-wrap: anywhere; }
+</style>

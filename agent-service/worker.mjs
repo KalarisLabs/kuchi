@@ -7,6 +7,7 @@ import { IpRateLimiter, durableLimiter } from './limiter.mjs';
 import { createAnalytics, startSession, withSessionToken } from './analytics.mjs';
 
 import { SKILL, SKILL_NAMES, skillFiles, skillCatalog } from './skill.mjs';
+import {readUpstreamSkill,skillMetadata} from './upstream-skills.mjs';
 
 // The entry module may only export handlers and Durable Object classes.
 export { IpRateLimiter };
@@ -74,9 +75,14 @@ async function agentFile(request, path, options) {
   // SKILL changes only on deploy, so its own text stands in for a commit.
   if (path === '/agent/SKILL.md') return mirrorResponse(request, mirrored(path, hash(SKILL), () => ({body:SKILL, type:'text/markdown'})));
   // The bundled build skills, for agents without MCP: /agent/skills/<name>/<file>.md
-  const bundled = path.match(/^\/agent\/skills\/([a-z0-9-]{1,40})\/([A-Za-z0-9_-]{1,60}\.md)$/);
+  const bundled = path.match(/^\/agent\/skills\/([a-z0-9-]{1,64})\/([A-Za-z0-9_./-]{1,300})$/);
   if (bundled) {
-    const text = skillFiles(bundled[1])?.[bundled[2]];
+    if (bundled[2].split('/').some(part=>part==='..'||part==='.'||!part)) return response({error:'Invalid skill path'},'application/json',400);
+    let text = skillFiles(bundled[1])?.[bundled[2]];
+    if (text === undefined && skillMetadata(bundled[1])) {
+      try { text = await readUpstreamSkill(bundled[1],bundled[2]) ?? undefined; }
+      catch { return response({error:'Skill is temporarily unavailable'},'application/json',503); }
+    }
     if (text === undefined) return response({ error: 'Not found', skills: SKILL_NAMES }, 'application/json', 404);
     return mirrorResponse(request, mirrored(path, hash(text), () => ({body:text, type:'text/markdown'})));
   }

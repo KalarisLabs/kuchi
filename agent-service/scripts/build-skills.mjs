@@ -17,7 +17,7 @@ const PLUGIN = join(root, 'plugin', 'launch-archive', 'skills');
 
 export async function readSkills(source = SOURCE) {
   const skills = {};
-  for (const name of (await readdir(source, {withFileTypes:true})).filter(d => d.isDirectory()).map(d => d.name).sort()) {
+  for (const name of (await readdir(source, {withFileTypes:true})).filter(d => d.isDirectory() && !d.name.startsWith('upstream-')).map(d => d.name).sort()) {
     const files = {};
     for (const file of (await readdir(join(source, name))).filter(f => f.endsWith('.md')).sort())
       files[file] = (await readFile(join(source, name, file), 'utf8')).replace(/\r\n/g, '\n');

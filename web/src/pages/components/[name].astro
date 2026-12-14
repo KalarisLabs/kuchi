@@ -6,7 +6,6 @@ import SkipLink from '../../components/SkipLink.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import Toast from '../../components/Toast.astro';
-import SourceCode from '../../components/SourceCode';
 import { favButtonsHTML } from '../../lib/favorites.js';
 import {
   components,
@@ -16,6 +15,7 @@ import {
   videoUrl,
   pageUrl,
   SITE,
+  sourceOf, licenseOf, frameworkOf, sourceLabels,
   type RegistryItem,
 } from '../../lib/components-catalog';
 import { componentPrompt } from '../../lib/component-prompts';
@@ -43,7 +43,7 @@ const files = item.files.map((file) => ({
 
 const category = categoryLabels[item.category] || item.category;
 const cmd = installCommand(item.name);
-const agentPrompt = componentPrompt(item.name, item.title);
+const agentPrompt = componentPrompt(item.name, item.title, frameworkOf(item));
 const related = components.filter((c) => c.category === item.category && c.name !== item.name).slice(0, 8);
 const npmDeps = item.dependencies;
 const kuchiDeps = item.registryDependencies;
@@ -59,18 +59,18 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'SoftwareSourceCode',
-    name: `${item.title} (Remotion component)`,
+    name: `${item.title} (${frameworkOf(item)} component)`,
     description: item.description,
     url,
-    programmingLanguage: ['TypeScript', 'React'],
-    runtimePlatform: 'Remotion',
-    license: 'https://opensource.org/licenses/MIT',
+    programmingLanguage: frameworkOf(item) === 'html' ? ['HTML', 'JavaScript'] : ['TypeScript', 'React'],
+    runtimePlatform: frameworkOf(item),
+    license: licenseOf(item) === 'Apache-2.0' ? 'https://www.apache.org/licenses/LICENSE-2.0' : 'https://opensource.org/licenses/MIT',
     codeSampleType: 'full solution',
     isAccessibleForFree: true,
     image: posterUrl(item.name),
     publisher: { '@type': 'Organization', name: 'Kalaris Labs', url: SITE },
   },
-  {
+  ...(videoUrl(item.name) ? [{
     '@context': 'https://schema.org',
     '@type': 'VideoObject',
     name: `${item.title}: Remotion video component preview`,
@@ -79,7 +79,7 @@ const jsonLd = [
     contentUrl: videoUrl(item.name),
     uploadDate: '2026-11-17',
     embedUrl: url,
-  },
+  }] : []),
   {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -92,7 +92,7 @@ const jsonLd = [
 ];
 ---
 <BaseLayout
-  title={`${item.title}: Remotion video component · Kuchi`}
+  title={`${item.title}: ${frameworkOf(item)} video component · Kuchi`}
   description={metaDescription}
   ogType="article"
   jsonLd={jsonLd}
@@ -113,13 +113,16 @@ const jsonLd = [
       <span class="cd-cat">{category}</span>
       <h1 id="cd-title">{item.title}</h1>
       <p class="cd-desc">{item.description}</p>
+      <p>{sourceLabels[sourceOf(item)]} · {licenseOf(item)} · {frameworkOf(item)}{item.sourceRevision && ` · ${item.sourceRevision.slice(0, 8)}`}</p>
+      {item.upstreamUrl && <p><a href={item.upstreamUrl} target="_blank" rel="noopener">Original source ↗</a></p>}
+      {item.editorCompatible && <p><a class="pill pill-primary" href={`/editor?component=${item.name}`}>Open in editor</a></p>}
       <Fragment set:html={favButtonsHTML('component', item.name, item.title, 'fav-labeled')} />
     </header>
 
     <div class="cd-grid">
       <figure class="cd-player">
         <div class="cd-stage">
-          <video
+          {videoUrl(item.name) ? <video
             src={videoUrl(item.name)}
             poster={posterUrl(item.name)}
             controls
@@ -129,15 +132,15 @@ const jsonLd = [
             preload="none"
             width="640"
             height="360"
-          ></video>
+          ></video> : <div class="cd-unavailable"><p>Source ready to install</p><p>This component runs in {frameworkOf(item) === 'html' ? 'an HTML composition' : 'a Remotion project'}. Its source and dependencies are included below.</p>{item.upstreamUrl && <a href={item.upstreamUrl} target="_blank" rel="noopener">View upstream source ↗</a>}</div>}
         </div>
-        <figcaption>{item.title} preview, rendered with Remotion.</figcaption>
+        <figcaption>{videoUrl(item.name) ? `${item.title} preview` : `${licenseOf(item)} source · ${frameworkOf(item)}`}</figcaption>
       </figure>
 
       <aside class="cd-side">
         <section aria-labelledby="cd-install">
           <h2 id="cd-install">Install</h2>
-          <p>One command copies the source and everything it depends on into your Remotion project.</p>
+          <p>One command copies the source, declared dependencies, and licence notices into your project.</p>
           <div class="cd-cmd">
             <code>{cmd}</code>
             <button type="button" class="pill pill-secondary" data-copy-cmd={cmd}>Copy</button>
@@ -174,11 +177,15 @@ const jsonLd = [
 
     <section class="cd-source" aria-labelledby="cd-source-title">
       <h2 id="cd-source-title">Source</h2>
-      {files.map((file) => (
-        <div class="cd-file">
-          <SourceCode client:visible code={file.code} filename={file.path} />
-        </div>
-      ))}
+      <p>Choose a file to read its complete source. The install command includes every file and its licence notices.</p>
+      <div class="cd-source-controls" data-registry-name={item.name}>
+        <label for="cd-file-choice">Source file</label>
+        <select id="cd-file-choice">{files.map((file, index) => <option value={index}>{file.path}</option>)}</select>
+        <button type="button" class="pill pill-secondary" id="cd-load-source">Load complete source</button>
+        <p id="cd-source-status" role="status"></p>
+      </div>
+      <pre class="cd-source-text" tabindex="0" aria-label="Component source"><code id="cd-source-code">{files[0]?.code.slice(0, 16000)}</code></pre>
+      {files[0]?.code.length > 16000 && <p>Showing the first 16,000 characters. Load the complete file using the button above.</p>}
     </section>
 
     {related.length > 0 && (
@@ -188,7 +195,7 @@ const jsonLd = [
           {related.map((r) => (
             <li>
               <a href={`/components/${r.name}`}>
-                <img src={posterUrl(r.name)} alt="" loading="lazy" decoding="async" width="640" height="360" />
+                {posterUrl(r.name) && <img src={posterUrl(r.name)} alt="" loading="lazy" decoding="async" width="640" height="360" />}
                 <span>{r.title}</span>
               </a>
             </li>
@@ -204,6 +211,30 @@ const jsonLd = [
   <script>
     // Page views and clicks, like every other page (privacy rules in analytics.mjs).
     void import('../../scripts/analytics.mjs').catch(() => null);
+    const sourceButton = document.getElementById('cd-load-source') as HTMLButtonElement | null;
+    const fileChoice = document.getElementById('cd-file-choice') as HTMLSelectElement | null;
+    const sourceCode = document.getElementById('cd-source-code');
+    const sourceStatus = document.getElementById('cd-source-status');
+    let registry: Promise<{files:Array<{content:string}>}> | null = null;
+    sourceButton?.addEventListener('click', async () => {
+      const name = document.querySelector<HTMLElement>('[data-registry-name]')?.dataset.registryName;
+      if (!name || !fileChoice || !sourceCode || !sourceStatus) return;
+      sourceButton.disabled = true;
+      sourceStatus.textContent = 'Loading source…';
+      try {
+        registry ??= fetch(`/r/${encodeURIComponent(name)}.json`).then(response => {
+          if (!response.ok) throw new Error('Source unavailable');
+          return response.json();
+        }).catch(error => { registry = null; throw error; });
+        const item = await registry;
+        const file = item.files[Number(fileChoice.value)];
+        if (!file || typeof file.content !== 'string') throw new Error('File unavailable');
+        sourceCode.textContent = file.content;
+        sourceStatus.textContent = 'Complete source loaded.';
+      } catch {
+        sourceStatus.textContent = 'Could not load source. Check your connection and try again.';
+      } finally { sourceButton.disabled = false; }
+    });
     let timer: number | undefined;
     const showToast = (message: string) => {
       const el = document.getElementById('toast');
@@ -227,6 +258,10 @@ const jsonLd = [
 </BaseLayout>
 
 <style>
+  .cd-source-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .cd-source-controls select { min-width: 180px; max-width: 100%; padding: 8px; border: 1px solid var(--k-line); border-radius: 6px; background: var(--k-paper); color: var(--k-ink); }
+  .cd-source-text { max-height: 640px; overflow: auto; border: 1px solid var(--k-line); border-radius: 10px; padding: 20px; background: var(--k-wash); font-size: 12px; line-height: 1.6; }
+  .cd-unavailable { display: grid; place-content: center; padding: 32px; min-height: 240px; text-align: center; color: var(--k-muted); }
   /* One centred column like other component libraries: header, then the preview stage with the
      install panel beside it, then the source. */
   .cd-page {

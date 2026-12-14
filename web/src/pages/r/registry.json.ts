@@ -15,8 +15,9 @@ export const GET: APIRoute = () => {
       title: item.title,
       description: item.description,
       categories: [item.category],
+      meta: { source:item.source ?? 'kuchi', sourceRepo:item.sourceRepo, sourceRevision:item.sourceRevision, license:item.license ?? 'MIT', framework:item.framework ?? 'remotion', editorCompatible:Boolean(item.editorCompatible), previewPoster:item.previewPoster, previewVideo:item.previewVideo },
       dependencies: item.dependencies,
-      registryDependencies: item.registryDependencies.map((dep) => `${SITE}/r/${dep}.json`),
+      registryDependencies: item.registryDependencies.map((dep) => items.some(i => i.name === dep) ? `${SITE}/r/${dep}.json` : dep),
       files: item.files.map((file) => ({ path: file.target, type: file.type, target: file.target })),
     })),
   };

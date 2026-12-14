@@ -8,7 +8,7 @@ Who does what:
 - **You see and build.** You look at the frames, decide what each shot shows, ask the user for their material, build the video with your own tools and compare the result with the reference.
 - **The user supplies everything on screen.** Their product, logo, screens, words and numbers.
 
-Kuchi never receives the user's video, and it never renders one.
+Kuchi's MCP server returns reference data and project documents. The browser editor at https://kuchi.kalarislabs.com/editor composes supported components and exports videos locally on the user's device.
 
 ## 1. Find a reference
 

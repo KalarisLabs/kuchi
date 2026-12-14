@@ -1,4 +1,4 @@
-import {SkillsExtension, memorySkillFiles} from '@modelcontextprotocol/server/ext/skills';
+import {combinedSkillCatalog, upstreamSkills} from './upstream-skills.mjs';
 import {SITE_URL} from './catalog.mjs';
 import {EXTRA_SKILLS} from './skills.generated.mjs';
 
@@ -46,7 +46,7 @@ Without MCP, read ${SITE_URL}/agent/workflow.md, ${SITE_URL}/agent/catalog.json 
 
 // The skills the build step uses, bundled from agent/skills (scripts/build-skills.mjs).
 export {EXTRA_SKILLS};
-export const SKILL_NAMES = ['kuchi', ...Object.keys(EXTRA_SKILLS)];
+export const SKILL_NAMES = ['kuchi', ...Object.keys(EXTRA_SKILLS), ...upstreamSkills.map(skill => skill.name)];
 // One skill's files by name: kuchi's own SKILL.md, or a bundled one's files.
 export const skillFiles = name => name === 'kuchi' ? {'SKILL.md':SKILL} : EXTRA_SKILLS[name] ?? null;
 
@@ -54,8 +54,7 @@ export const skillFiles = name => name === 'kuchi' ? {'SKILL.md':SKILL} : EXTRA_
 // per isolate. They change only on deploy, so clients may cache them for an hour.
 let catalog = null;
 export function skillCatalog() {
-  const files = Object.fromEntries(SKILL_NAMES.flatMap(name => Object.entries(skillFiles(name)).map(([file, text]) => [`${name}/${file}`, text])));
-  catalog ??= SkillsExtension.load(memorySkillFiles(files), {strict:true, cacheHint:{ttlMs:60 * 60 * 1000, cacheScope:'public'}})
+  catalog ??= combinedSkillCatalog({kuchi:{'SKILL.md':SKILL},...EXTRA_SKILLS})
     .catch(error => { catalog = null; throw error; });
   return catalog;
 }

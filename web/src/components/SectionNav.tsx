@@ -6,6 +6,7 @@ const ITEMS = [
   { label: 'Agent guides', href: '/agents' },
   { label: 'Blog', href: '/blog' },
   { label: 'Components', href: '/components' },
+  { label: 'Skills', href: '/skills' },
 ];
 
 // One hex for both themes (an SVG gradient stop can't read a CSS variable): Kuchi's accent.

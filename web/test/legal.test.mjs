@@ -128,16 +128,18 @@ test('the privacy policy keeps every guarantee and the required sections', async
   }
 });
 
-test('owner rules hold on the legal pages: free, no licence or library names, no GitHub buttons', async () => {
+test('legal pages keep owner rules and disclose the browser renderer', async () => {
   for (const [file] of PAGES) {
     const html = await read(file);
     // The page's own content; the shared header and footer are checked elsewhere.
     const text = html.match(/<main[\s\S]*<\/main>/)[0].replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ');
-    assert.ok(!/\bMIT\b|open[- ]source licen[cs]e|Epidemic Sound|remotion|snap-?cn|remocn|shadcn/i.test(text), `${file} names a licence or library`);
+    assert.ok(!/\bMIT\b|open[- ]source licen[cs]e|Epidemic Sound|snap-?cn|remocn|shadcn/i.test(text), `${file} names a licence or library`);
     assert.ok(!/pricing|\bpaid tier|\bpro plan|for now\b|free trial/i.test(text), `${file} implies a paid tier`);
     assert.ok(!/href="https:\/\/github\.com/.test(html.match(/<main[\s\S]*<\/main>/)[0]), `${file} links GitHub`);
     assert.ok(!/curl |Invoke-WebRequest/.test(text), `${file} has a shell install command`);
   }
+  assert.match(await read('privacy.html'), /Remotion[\s\S]*render telemetry/);
+  assert.match(await read('terms.html'), /Remotion’s applicable license/);
 });
 
 test('the legal pages link each other and every link resolves', async () => {

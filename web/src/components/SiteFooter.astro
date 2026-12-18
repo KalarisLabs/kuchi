@@ -1,11 +1,8 @@
 ---
-// Site footer, on every page. Always dark, in both themes, so it reads as a layer
-// beneath the page: the page ends in a rounded edge (.site-footer::before) and the
-// footer is uncovered from under it.
+// Site footer, on every page. Always dark, in both themes. The links and pitch
+// scroll in normal document flow, with motion confined to the decorative wordmark.
 //
 // Motion (the script below):
-//   - parallax: the content moves slower than the page, so it looks uncovered, not
-//     scrolled in (GSAP ScrollTrigger, scrubbed by the scroll position);
 //   - the giant "Kuchi" is a canvas of animated ASCII with ordered dithering
 //     (scripts/ascii-wordmark.ts). As the footer scrolls into view its weight goes from
 //     thin to black and its letters rise into line, all in place at the end of the page.
@@ -107,13 +104,11 @@ const columns: { title: string; links: FooterLink[] }[] = [
     position: relative; isolation: isolate; overflow: clip; margin-top: 72px;
     background: var(--f-bg); color: var(--f-ink);
   }
-  /* The end of the page: a paper-coloured edge with rounded corners that stays put while
-     the footer content moves beneath it. */
+  /* A decorative rounded edge above the footer links. */
   .site-footer::before {
     content: ''; position: absolute; z-index: 2; top: -1px; left: 0; right: 0; height: 33px;
     background: var(--k-paper); border-radius: 0 0 32px 32px;
   }
-  .footer-inner { will-change: transform; }
   /* The blue ASCII wash (HeroBackground), rising from the bottom behind the wordmark and
      faded out toward the top so the links stay on plain dark. */
   .footer-wash {
@@ -196,7 +191,7 @@ const columns: { title: string; links: FooterLink[] }[] = [
 </style>
 
 <script>
-  import { loadGsap, prefersReducedMotion } from '../scripts/motion';
+  import { prefersReducedMotion } from '../scripts/motion';
   import { mountAsciiWordmark } from '../scripts/ascii-wordmark';
 
   const footer = document.querySelector<HTMLElement>('[data-footer]');
@@ -225,31 +220,6 @@ const columns: { title: string; links: FooterLink[] }[] = [
         .then((ok) => { if (!ok) delete mark.dataset.ascii; }, () => { delete mark.dataset.ascii; });
     }
 
-    // Not on touch screens: there GSAP and ScrollTrigger cost ~5 s of main thread in
-    // Lighthouse's mobile run for a parallax few would notice, so the footer sits still.
-    const touchOnly = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
-    if (!prefersReducedMotion() && !touchOnly) {
-      // GSAP is loaded when the browser is idle, not when the footer is near: loading it
-      // swaps the smooth-scroll instance, which must not happen in the middle of a scroll.
-      const start = () => loadGsap().then(({ gsap, ScrollTrigger }) => {
-        const media = gsap.matchMedia();
-        media.add('(prefers-reduced-motion: no-preference)', () => {
-          gsap.timeline({
-            defaults: { ease: 'none' },
-            scrollTrigger: { trigger: footer, start: 'top bottom', end: 'bottom bottom', scrub: true },
-          })
-            .fromTo('[data-footer-inner]', { yPercent: -26 }, { yPercent: 0 }, 0);
-        });
-        // The page grows after load (the collection renders, the table view opens), which
-        // moves the footer; the trigger positions are measured again when that happens.
-        let timer = 0;
-        new ResizeObserver(() => {
-          window.clearTimeout(timer);
-          timer = window.setTimeout(() => ScrollTrigger.refresh(), 150);
-        }).observe(document.body);
-      });
-      if ('requestIdleCallback' in window) window.requestIdleCallback(start, { timeout: 2500 });
-      else setTimeout(start, 1200);
-    }
+
   }
 </script>

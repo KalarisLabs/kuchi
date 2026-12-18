@@ -160,8 +160,9 @@ for(const link of $$<HTMLAnchorElement>('.cmp-box-cat'))link.addEventListener('c
   event.preventDefault();const key=link.hash.replace('#cat-','');$(`.cmp-chip[data-cat="${CSS.escape(key)}"]`)?.click();$('#browser-heading')?.scrollIntoView();
 });
 async function fromHash(){
-  const name=decodeURIComponent(location.hash.slice(1)).replace(/^cmp-/,'');
-  if(!name)return;
+  const hash = decodeURIComponent(location.hash.slice(1));
+  if (!hash || hash === 'cmp-title' || hash === 'cmp-main' || hash === 'setup' || hash === 'browser-heading') return;
+  const name = hash.replace(/^cmp-/, '');
   if(name.startsWith('cat-')){$(`.cmp-chip[data-cat="${CSS.escape(name.slice(4))}"]`)?.click();return;}
   if(/^[a-z0-9-]{1,80}$/.test(name))await openItem(name);
 }

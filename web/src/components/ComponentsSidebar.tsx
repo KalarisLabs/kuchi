@@ -77,7 +77,7 @@ export default function ComponentsSidebar({ groups }: { groups: SidebarGroup[] }
       onChange={setActive}
       layoutKey={layoutKey}
       dotColor="var(--k-accent)"
-      headingColor="var(--k-muted)"
+      headingColor="var(--k-ink)"
       aria-label="Components"
     />
   );

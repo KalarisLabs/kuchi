@@ -16,6 +16,11 @@ export const ACTIVE_EVENT = 'kuchi:cmp-active';
 export const RELAYOUT_EVENT = 'kuchi:cmp-relayout';
 
 export default function ComponentsSidebar({ groups }: { groups: SidebarGroup[] }) {
+  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(() => new Set());
+  const [active, setActive] = useState(1);
+  const [layoutKey, setLayoutKey] = useState(0);
+  const listRef = useRef<HTMLUListElement>(null);
+
   const { items, indexByName } = useMemo(() => {
     const items: BounceSidebarItem[] = [];
     const indexByName = new Map<string, number>();
@@ -23,6 +28,16 @@ export default function ComponentsSidebar({ groups }: { groups: SidebarGroup[] }
       items.push({
         label: `${group.label} · ${group.items.length}`,
         heading: true,
+        expanded: !collapsedGroups.has(group.key),
+        onToggle: () => {
+          setCollapsedGroups((previous) => {
+            const next = new Set(previous);
+            if (next.has(group.key)) next.delete(group.key);
+            else next.add(group.key);
+            return next;
+          });
+          setLayoutKey((n) => n + 1);
+        },
         attrs: { 'data-sidebar-heading': group.key },
       });
       for (const item of group.items) {
@@ -30,16 +45,13 @@ export default function ComponentsSidebar({ groups }: { groups: SidebarGroup[] }
         items.push({
           label: item.title,
           href: `#cmp-${item.name}`,
+          hidden: collapsedGroups.has(group.key),
           attrs: { className: 'cmp-sidebar-link', 'data-name': item.name, 'data-cat': group.key },
         });
       }
     }
     return { items, indexByName };
-  }, [groups]);
-
-  const [active, setActive] = useState(1);
-  const [layoutKey, setLayoutKey] = useState(0);
-  const listRef = useRef<HTMLUListElement>(null);
+  }, [groups, collapsedGroups]);
 
   useEffect(() => {
     const onActive = (event: Event) => {
@@ -58,16 +70,16 @@ export default function ComponentsSidebar({ groups }: { groups: SidebarGroup[] }
   // Keep the active row inside the sidebar's own scroll area, without moving the page.
   useEffect(() => {
     const list = listRef.current;
-    const pane = list?.closest<HTMLElement>('.cmp-sidebar');
+    const pane = list?.closest<HTMLElement>('.cmp-sidebar-nav');
     const row = list?.children[active + 1] as HTMLElement | undefined; // +1: the dot is the first child
-    if (!pane || !row) return;
+    if (!pane || !row || row.hidden || !pane.clientHeight) return;
     const top = row.getBoundingClientRect().top - pane.getBoundingClientRect().top;
     const margin = pane.clientHeight * 0.3;
     if (top < margin || top > pane.clientHeight - margin) {
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
       pane.scrollTo({ top: pane.scrollTop + top - pane.clientHeight / 2, behavior: reduce ? 'auto' : 'smooth' });
     }
-  }, [active, layoutKey]);
+  }, [active]);
 
   return (
     <BounceSidebar

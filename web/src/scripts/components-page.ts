@@ -152,6 +152,17 @@ $('#cmp-d-play')?.addEventListener('click',()=>{dialog.close();playItem(current)
 $('#cmp-copy-cmd')?.addEventListener('click',()=>copy($('#cmp-d-cmd')!.textContent??'','Install command copied'));
 dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
 dialog.addEventListener('close',()=>{sourceRequest++;trigger?.focus();});
+const sidebarToggle = $<HTMLButtonElement>('[data-sidebar-toggle]');
+const sidebarBody = $('#cmp-sidebar-body');
+const sidebar = $('#cmp-sidebar');
+sidebarToggle?.addEventListener('click', () => {
+  if (!sidebar || !sidebarBody) return;
+  const expanded = sidebarToggle.getAttribute('aria-expanded') === 'true';
+  sidebarToggle.setAttribute('aria-expanded', String(!expanded));
+  sidebarBody.hidden = expanded;
+  sidebar.toggleAttribute('data-collapsed', expanded);
+  if (!expanded) window.dispatchEvent(new Event('kuchi:cmp-relayout'));
+});
 $('#cmp-sidebar')?.addEventListener('click',event=>{
   const link=(event.target as Element).closest<HTMLAnchorElement>('a.cmp-sidebar-link');if(!link)return;
   event.preventDefault();location.href=`/components/${encodeURIComponent(link.dataset.name!)}`;

@@ -121,36 +121,41 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
       <!-- Left Sidebar Navigation -->
       <aside class="cmp-sidebar" id="cmp-sidebar" aria-label="Component directory">
         <div class="cmp-box">
-          <div class="cmp-box-head">
+          <button type="button" class="cmp-box-head" aria-expanded="true" aria-controls="cmp-sidebar-body" data-sidebar-toggle>
             <span class="cmp-box-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
             <span class="cmp-box-title">Components</span>
             <span class="cmp-box-count">{components.length}</span>
-          </div>
+            <svg class="cmp-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
 
-          <div class="cmp-box-cats" aria-label="Jump to a category">
-            {iconCats.map((key) => (
-              <a class="cmp-box-cat" href={`#cat-${key}`} title={categoryLabels[key]} aria-label={categoryLabels[key]}>
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS[key]} />
-              </a>
-            ))}
-          </div>
+          <div class="cmp-box-body" id="cmp-sidebar-body">
+            <div class="cmp-box-cats" aria-label="Jump to a category">
+              {iconCats.map((key) => (
+                <a class="cmp-box-cat" href={`#cat-${key}`} title={categoryLabels[key]} aria-label={categoryLabels[key]}>
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS[key]} />
+                </a>
+              ))}
+            </div>
 
-          <label class="cmp-sidebar-search-label">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-            <input type="search" id="cmp-sidebar-search" placeholder="Filter…" aria-label="Filter components" />
-          </label>
+            <label class="cmp-sidebar-search-label">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+              <input type="search" id="cmp-sidebar-search" placeholder="Filter…" aria-label="Filter components" />
+            </label>
 
-          <div class="cmp-sidebar-nav">
-            <p class="cmp-box-section">Get started</p>
-            <ul class="cmp-box-links">
-              <li><a href="#cmp-title">Introduction</a></li>
-              <li><a href="#setup">Installation</a></li>
-              <li><a href="/blog/remotion-components-for-ai-agents">MCP server</a></li>
-              <li><button type="button" data-sidebar-saved><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21V3Z"/></svg>Saved</button></li>
-            </ul>
-            <nav aria-label="Components navigation">
-              <ComponentsSidebar client:load groups={sidebarGroups} />
-            </nav>
+            <div class="cmp-sidebar-nav">
+              <details class="cmp-start-group" open>
+                <summary class="cmp-box-section">Get started<svg class="cmp-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <ul class="cmp-box-links">
+                  <li><a href="#cmp-title">Introduction</a></li>
+                  <li><a href="#setup">Installation</a></li>
+                  <li><a href="/blog/remotion-components-for-ai-agents">MCP server</a></li>
+                  <li><button type="button" data-sidebar-saved><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21V3Z"/></svg>Saved</button></li>
+                </ul>
+              </details>
+              <nav aria-label="Components navigation">
+                <ComponentsSidebar client:load groups={sidebarGroups} />
+              </nav>
+            </div>
           </div>
         </div>
       </aside>
@@ -443,7 +448,21 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -18px rgb(0 0 0 / 0.25);
     overflow: hidden;
   }
-  .cmp-box-head { display: flex; align-items: center; gap: 8px; padding: 0 2px; }
+  .cmp-box-head {
+    display: flex; align-items: center; gap: 8px; padding: 0 2px;
+    width: 100%; border: 0; background: none; color: var(--k-ink); font: inherit; text-align: left; cursor: pointer;
+  }
+  .cmp-box-body { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 12px; }
+  .cmp-box-body[hidden] { display: none; }
+  .cmp-sidebar[data-collapsed] { width: 210px; height: auto; }
+  .cmp-sidebar[data-collapsed] .cmp-box { padding-bottom: 18px; }
+  .cmp-sidebar[data-collapsed] .cmp-box-count { display: none; }
+  .cmp-chevron { flex: none; margin-left: auto; color: var(--k-muted); transition: transform 150ms ease; }
+  .cmp-box-head .cmp-chevron { margin-left: 0; }
+  .cmp-sidebar[data-collapsed] .cmp-box-head .cmp-chevron { margin-left: auto; }
+  .cmp-box-head[aria-expanded='false'] .cmp-chevron,
+  .cmp-start-group:not([open]) .cmp-chevron { transform: rotate(-90deg); }
+  .cmp-box-head:focus-visible, .cmp-box-section:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 4px; border-radius: 6px; }
   .cmp-box-icon {
     display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px;
     background: var(--k-paper); border: 1px solid var(--k-line); color: var(--k-ink);
@@ -462,8 +481,10 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
   .cmp-box-cat:hover { background: var(--k-paper); color: var(--k-ink); text-decoration: none; }
   .cmp-box-cat:focus-visible { outline: 2px solid var(--k-ink); outline-offset: 1px; }
   .cmp-box-section {
+    display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none;
     margin: 6px 0 8px; font-size: 15px; font-weight: 650; letter-spacing: -0.01em; color: var(--k-ink);
   }
+  .cmp-box-section::-webkit-details-marker { display: none; }
   .cmp-box-links { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 1px; }
   .cmp-box-links a, .cmp-box-links button {
     position: relative; display: flex; align-items: center; width: 100%; padding: 6px 8px 6px 28px; border: 0; border-radius: 7px;
@@ -550,6 +571,17 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
     letter-spacing: -0.01em;
     text-transform: none;
   }
+  .cmp-sidebar-nav :global([data-slot='bounce-sidebar-heading'] button) {
+    display: flex; align-items: center; gap: 8px; width: 100%; padding: 0; border: 0; background: none;
+    text-align: left; font: inherit; color: inherit; cursor: pointer;
+  }
+  .cmp-sidebar-nav :global([data-slot='bounce-sidebar-heading'] button:focus-visible) {
+    outline: 2px solid var(--k-accent); outline-offset: 4px; border-radius: 6px;
+  }
+  .cmp-sidebar-nav :global([data-slot='bounce-sidebar-heading'] button svg) {
+    flex: none; margin-left: auto; color: var(--k-muted); transition: transform 150ms ease;
+  }
+  .cmp-sidebar-nav :global([data-slot='bounce-sidebar-heading'] button[aria-expanded='false'] svg) { transform: rotate(-90deg); }
   .cmp-sidebar-nav :global([data-slot='bounce-sidebar-heading']:first-of-type) {
     padding-top: 0;
   }
@@ -1152,6 +1184,7 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .cmp-chevron, .cmp-sidebar-nav :global([data-slot='bounce-sidebar-heading'] button svg) { transition: none; }
     .cmp-dialog[open] { animation: none; }
     .cmp-media video { transition: none; }
     .cmp-card { transition: none; }

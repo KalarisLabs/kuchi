@@ -287,7 +287,9 @@ test('the catalog is paginated and records redistributable source provenance', a
   const html = await read(dist, 'components.html');
   assert.match(html, /<h1[^>]*>Video components<\/h1>/);
   assert.equal((html.match(/class="cmp-card"/g) ?? []).length, 24, 'initial HTML should contain 24 cards');
-  for (const id of ['cmp-source','cmp-license','cmp-framework','cmp-editor','cmp-more']) assert.ok(html.includes(`id="${id}"`), id);
+  for (const id of ['cmp-license','cmp-framework','cmp-editor','cmp-more']) assert.ok(html.includes(`id="${id}"`), id);
+  assert.doesNotMatch(html, /id="cmp-source"/);
+  assert.equal((html.match(/class="cmp-publisher"/g) ?? []).length, 24, 'initial cards carry Kuchi branding');
   const registry = JSON.parse(await read(dist, 'r/registry.json'));
   assert.ok(registry.items.length > 1000, 'upstream catalogs missing');
   for (const source of ['snapcn','remocn','openmotion']) assert.ok(registry.items.some(i => i.meta?.source === source), source);

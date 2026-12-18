@@ -10,7 +10,7 @@ import Toast from '../components/Toast.astro';
 import ComponentsSidebar from '../components/ComponentsSidebar';
 import { COMPONENTS_SETUP_PROMPT } from '../lib/component-prompts';
 import { MCP_URL, PLUGIN_COMMAND, SKILL_COMMAND } from '../lib/harnesses';
-import { components, categories, categoryLabels, installCommand, posterUrl, videoUrl, SITE, sourceOf, licenseOf, frameworkOf, sourceLabels } from '../lib/components-catalog';
+import { components, categories, categoryLabels, installCommand, posterUrl, videoUrl, SITE, licenseOf, frameworkOf } from '../lib/components-catalog';
 import { favButtonsHTML } from '../lib/favorites.js';
 
 export const prerender = true;
@@ -256,7 +256,6 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
           </div>
 
           <div class="catalog-filters">
-            <label>Source<select id="cmp-source"><option value="">All sources</option>{Object.entries(sourceLabels).map(([key,label]) => <option value={key}>{label}</option>)}</select></label>
             <label>License<select id="cmp-license"><option value="">All licenses</option><option value="MIT">MIT</option><option value="Apache-2.0">Apache-2.0</option></select></label>
             <label>Framework<select id="cmp-framework"><option value="">All frameworks</option><option value="remotion">Remotion</option><option value="html">HTML</option></select></label>
             <label><input id="cmp-editor" type="checkbox" /> Browser editor compatible</label>
@@ -318,7 +317,10 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
                               <span class="cmp-cat">{categoryLabels[item.category] || item.category}</span>
                             </div>
 
-                            <p class="cmp-provenance">{sourceLabels[sourceOf(item)]} · {licenseOf(item)} · {frameworkOf(item)}</p>
+                            <p class="cmp-provenance">
+                              <span class="cmp-publisher"><img src="/favicon.svg" width="15" height="15" alt="" decoding="async" />Kuchi</span>
+                              <span aria-hidden="true">·</span> {licenseOf(item)} · {frameworkOf(item)}
+                            </p>
                             <p class="cmp-desc-snippet">{item.description}</p>
 
                             <div class="cmp-card-actions">
@@ -407,7 +409,9 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
   .catalog-filters { display:flex; gap:16px; flex-wrap:wrap; align-items:center; margin:16px 0 28px; }
   .catalog-filters label { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--k-muted); }
   .catalog-filters select { border:1px solid var(--k-line); background:var(--k-paper); color:var(--k-ink); border-radius:8px; padding:8px; max-width:180px; }
-  .cmp-provenance { font-size:11px; color:var(--k-muted); margin:0; }
+  .cmp-provenance { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--k-muted); margin: 0; }
+  .cmp-publisher { display: inline-flex; align-items: center; gap: 5px; font-weight: 550; color: var(--k-ink); }
+  .cmp-publisher img { display: block; flex: none; width: 15px; height: 15px; object-fit: contain; }
   #cmp-more { margin:24px 0; }
   /* Layout: 2 columns with fixed/sticky sidebar */
   /* Full-bleed docs layout: the sidebar sits on the left edge and the grid uses the rest. */

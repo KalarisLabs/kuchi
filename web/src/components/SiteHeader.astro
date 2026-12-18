@@ -1,6 +1,6 @@
 ---
 // Masthead: the Kuchi lockup ("Kuchi by Kalaris Labs"), the navigation, search and the theme toggle,
-// each its own floating glass pill (no bar behind them; styles below).
+// each its own floating glass pill over a progressive backdrop blur.
 // Brand lockups are production assets from kalarislabs.com/brand.
 import wordmarkBlack from '../assets/kalaris-wordmark-black.webp';
 import wordmarkWhite from '../assets/kalaris-wordmark-white.webp';
@@ -92,7 +92,7 @@ const isBlog = pathname === '/blog' || pathname.startsWith('/blog/') || pathname
 
 <style>
   .nav-symbol { display: inline-grid; place-items: center; width: 16px; height: 16px; }
-  /* Glass masthead: no bar, no border, no box. The header floats over the page (sticky), and
+  /* Glass masthead: a feathered backdrop follows the sticky header, and
      every control in it is its own piece of glass: the logo, each link, search, the theme
      toggle. Each pill blurs and brightens whatever scrolls under it (backdrop-filter), with
      a lit top edge and a soft drop shadow, so it reads as a separate pane.
@@ -113,6 +113,30 @@ const isBlog = pathname === '/blog' || pathname.startsWith('/blog/') || pathname
     border-bottom: 0;
     background: transparent;
   }
+  /* The softer layer extends below the controls. Overlapping it with a stronger,
+     shorter blur gradually brings the scrolling page back into focus. */
+  .masthead::before,
+  .masthead::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 -32px;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .masthead::before {
+    background: color-mix(in srgb, var(--k-paper) 65%, transparent);
+    -webkit-backdrop-filter: blur(6px);
+            backdrop-filter: blur(6px);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 36px), transparent 100%);
+            mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 36px), transparent 100%);
+  }
+  .masthead::after {
+    -webkit-backdrop-filter: blur(22px) saturate(1.15);
+            backdrop-filter: blur(22px) saturate(1.15);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 56px), transparent calc(100% - 16px));
+            mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 56px), transparent calc(100% - 16px));
+  }
+
   :global(:root[data-theme="dark"]) .masthead {
     --glass-tint: color-mix(in srgb, #1a1a1d 50%, transparent);
     --glass-tint-strong: color-mix(in srgb, #2a2a2f 78%, transparent);

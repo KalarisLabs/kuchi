@@ -80,9 +80,18 @@ async function load(append=false) {
     const page=await response.json();
     if(request.signal.aborted)return;
     if(!append){results.replaceChildren();held.clear();offset=0;}
-    const ul=document.createElement('ul');ul.className='cmp-grid';for(const attr of scope)ul.setAttribute(attr,'');
-    for(const item of page.items as ComponentSummary[]){held.set(item.name,item);ul.append(card(item));}
-    results.append(ul);offset+=page.items.length;
+    let grid = append ? results.querySelector<HTMLUListElement>(':scope > .cmp-grid') : null;
+    if (!grid) {
+      grid = document.createElement('ul');
+      grid.className = 'cmp-grid';
+      for (const attr of scope) grid.setAttribute(attr, '');
+      results.append(grid);
+    }
+    for (const item of page.items as ComponentSummary[]) {
+      held.set(item.name, item);
+      grid.append(card(item));
+    }
+    offset += page.items.length;
     if(count)count.textContent=`${page.total} components`;
     if(empty)empty.hidden=page.total!==0;
     more.hidden=offset>=page.total;

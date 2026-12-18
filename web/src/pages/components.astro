@@ -240,14 +240,13 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
               <button type="button" class="cmp-chip cmp-chip-mine" data-cat="saved" aria-pressed="false">Saved <span class="mine-count" data-fav-count="saved:component"></span></button>
               <button type="button" class="cmp-chip cmp-chip-mine" data-cat="liked" aria-pressed="false">Liked <span class="mine-count" data-fav-count="liked:component"></span></button>
             </div>
-
-            <span id="cmp-count" class="cmp-count" role="status" aria-live="polite">{components.length} components</span>
           </div>
 
           <div class="catalog-filters">
             <label>License<select id="cmp-license"><option value="">All licenses</option><option value="MIT">MIT</option><option value="Apache-2.0">Apache-2.0</option></select></label>
             <label>Framework<select id="cmp-framework"><option value="">All frameworks</option><option value="remotion">Remotion</option><option value="html">HTML</option></select></label>
             <label><input id="cmp-editor" type="checkbox" /> Browser editor compatible</label>
+            <span id="cmp-count" class="cmp-count" role="status" aria-live="polite">{components.length} components</span>
           </div>
           <!-- Grouped by Category -->
           <div class="cmp-categories-container" id="cmp-results">
@@ -395,7 +394,15 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
 </BaseLayout>
 
 <style>
-  .catalog-filters { display:flex; gap:16px; flex-wrap:wrap; align-items:center; margin:16px 0 28px; }
+  .catalog-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    margin: 0 0 var(--cmp-grid-gap);
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--k-line);
+  }
   .catalog-filters label { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--k-muted); }
   .catalog-filters select { border:1px solid var(--k-line); background:var(--k-paper); color:var(--k-ink); border-radius:8px; padding:8px; max-width:180px; }
   .cmp-provenance { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--k-muted); margin: 0; }
@@ -406,6 +413,7 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
   /* Full-bleed docs layout: the sidebar sits on the left edge and the grid uses the rest. */
   .cmp-page-container {
     --cmp-header-offset: 76px;
+    --cmp-grid-gap: clamp(16px, 1.5vw, 24px);
     width: 100%;
     margin: 0;
     padding: 0 clamp(12px, 3vw, 32px);
@@ -509,9 +517,9 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
   }
 
   /* The setup prompt (first hero tab), set in Geist Mono like every prompt preview. */
-  .cmp-prompt { display: grid; gap: 10px; min-width: 0; }
+  .cmp-prompt { display: grid; gap: 12px; min-width: 0; }
   .cmp-prompt-text {
-    margin: 0; padding: 14px 16px; border-radius: 12px;
+    margin: 0; padding: 16px 20px; border-radius: 12px;
     border: 1px solid var(--k-line); background: var(--k-wash);
     font-family: var(--font-prompt); font-size: 14px; line-height: 1.65; color: var(--k-ink);
     white-space: pre-wrap; overflow-wrap: anywhere;
@@ -612,7 +620,7 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
 
   .cmp-hero-desc {
     max-width: 88ch;
-    margin: 0 0 28px;
+    margin: 0 0 24px;
     color: color-mix(in srgb, var(--k-ink) 78%, var(--k-paper));
     line-height: 1.65;
     font-size: 16px;
@@ -656,7 +664,7 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
   .cmp-agent {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 16px;
     width: 100%;
     min-width: 0;
     scroll-margin-top: calc(var(--cmp-header-offset) + 12px);
@@ -688,7 +696,7 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
   .cmp-agent-panel {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
   }
   .cmp-agent-note,
   .cmp-agent-next {
@@ -706,7 +714,7 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
   .cmp-agent-next a { color: var(--k-ink); white-space: nowrap; }
 
   .cmp-section-header {
-    margin-bottom: 24px;
+    margin-bottom: 20px;
   }
   .cmp-section-header h2 {
     scroll-margin-top: calc(var(--cmp-header-offset) + 12px);
@@ -724,22 +732,18 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
 
   /* Browser & Tools */
   .cmp-browser {
-    margin-top: 64px;
+    margin-top: clamp(40px, 4vw, 56px);
     scroll-margin-top: calc(var(--cmp-header-offset) + 12px);
   }
 
   .cmp-tools {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 16px;
-    margin-bottom: 32px;
-    padding-bottom: 24px;
-    border-bottom: 1px solid var(--k-line);
+    display: grid;
+    gap: 12px;
+    margin-bottom: 16px;
   }
 
   .cmp-search-wrap {
-    flex: 1 1 320px;
+    width: 100%;
   }
 
   .cmp-chips {
@@ -779,7 +783,7 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
   .cmp-categories-container {
     display: flex;
     flex-direction: column;
-    gap: 48px;
+    gap: 32px;
   }
 
   .cmp-cat-section {
@@ -815,8 +819,8 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+    gap: var(--cmp-grid-gap);
   }
 
   .cmp-card {
@@ -916,11 +920,11 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
   }
 
   .cmp-card-bottom {
-    padding: 14px 16px 16px;
+    padding: 16px;
     display: flex;
     flex-direction: column;
     flex: 1;
-    gap: 10px;
+    gap: 8px;
   }
 
   .cmp-meta {
@@ -963,8 +967,8 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin-top: 6px;
-    padding-top: 10px;
+    margin-top: 4px;
+    padding-top: 12px;
     border-top: 1px solid var(--k-line);
   }
 

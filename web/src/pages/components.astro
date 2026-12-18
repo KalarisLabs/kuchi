@@ -482,17 +482,17 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
   .cmp-box-cat:focus-visible { outline: 2px solid var(--k-ink); outline-offset: 1px; }
   .cmp-box-section {
     display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none;
-    margin: 6px 0 8px; font-size: 15px; font-weight: 650; letter-spacing: -0.01em; color: var(--k-ink);
+    margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -0.01em; color: var(--k-ink);
   }
   .cmp-box-section::-webkit-details-marker { display: none; }
-  .cmp-box-links { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 1px; }
+  .cmp-box-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
   .cmp-box-links a, .cmp-box-links button {
     position: relative; display: flex; align-items: center; width: 100%; padding: 6px 8px 6px 28px; border: 0; border-radius: 7px;
     background: none; font: inherit; font-size: 14px; color: var(--k-ink); text-align: left; text-decoration: none; cursor: pointer;
     transition: background-color 150ms ease;
   }
   .cmp-box-links a:hover, .cmp-box-links button:hover { background: var(--k-paper); text-decoration: none; }
-  .cmp-box-links button svg { position: absolute; inset-inline-start: 8px; color: var(--k-muted); }
+  .cmp-box-links button svg { position: absolute; inset-inline-end: 8px; color: var(--k-muted); }
 
   .cmp-sidebar-search-label {
     display: flex;
@@ -520,6 +520,7 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
   }
   /* Everything under the filter scrolls inside the box. */
   .cmp-sidebar-nav {
+    --cmp-tree-line: color-mix(in srgb, var(--k-muted) 58%, var(--k-paper));
     flex: 1;
     min-height: 0;
     overflow-y: auto;
@@ -544,6 +545,8 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
   .cmp-sidebar-nav :global([data-slot='bounce-sidebar']) {
     list-style: none;
     margin: 0;
+    padding-inline-start: 0;
+    gap: 0;
   }
   .cmp-sidebar-nav :global(.cmp-sidebar-link) {
     font-size: 14px;
@@ -562,10 +565,8 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
     font-weight: 600;
   }
   .cmp-sidebar-nav :global([data-slot='bounce-sidebar-heading']) {
-    padding-top: 22px;
-    padding-bottom: 5px;
-    padding-inline: 0;
-    margin-inline-start: -24px;
+    padding: 0;
+    margin: 0;
     font-size: 15px;
     font-weight: 650;
     letter-spacing: -0.01em;
@@ -582,8 +583,49 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
     flex: none; margin-left: auto; color: var(--k-muted); transition: transform 150ms ease;
   }
   .cmp-sidebar-nav :global([data-slot='bounce-sidebar-heading'] button[aria-expanded='false'] svg) { transform: rotate(-90deg); }
-  .cmp-sidebar-nav :global([data-slot='bounce-sidebar-heading']:first-of-type) {
-    padding-top: 0;
+  /* All section headers share the same footprint, including the native disclosure. */
+  .cmp-box-section,
+  .cmp-sidebar-nav :global([data-slot='bounce-sidebar-heading'] button) {
+    min-height: 44px;
+    line-height: 1.45;
+  }
+
+  /* Tree connector lines join each expanded group's children, ending at the last branch. */
+  .cmp-box-links > li,
+  .cmp-sidebar-nav :global([data-slot='bounce-sidebar-row']) {
+    position: relative;
+  }
+  .cmp-sidebar-nav :global([data-slot='bounce-sidebar-row']) {
+    padding-inline-start: 24px;
+  }
+  .cmp-box-links > li::before,
+  .cmp-sidebar-nav :global([data-slot='bounce-sidebar-row']::before) {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 8px;
+    border-inline-start: 1px solid var(--cmp-tree-line);
+    pointer-events: none;
+  }
+  .cmp-box-links > li::after,
+  .cmp-sidebar-nav :global([data-slot='bounce-sidebar-row']::after) {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 8px;
+    width: 12px;
+    border-block-start: 1px solid var(--cmp-tree-line);
+    pointer-events: none;
+  }
+  .cmp-box-links > li:last-child::before,
+  .cmp-sidebar-nav :global([data-slot='bounce-sidebar-row']:last-child::before),
+  .cmp-sidebar-nav :global([data-slot='bounce-sidebar-row']:has(+ [data-slot='bounce-sidebar-heading'])::before) {
+    inset-block-end: 50%;
+  }
+  .cmp-sidebar-nav :global([data-slot='bounce-sidebar'] > span) {
+    inset-inline-start: 5px;
+    z-index: 1;
+    pointer-events: none;
   }
 
   /* Main Content */

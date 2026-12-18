@@ -178,6 +178,7 @@ export function BounceSidebar({
 
         return (
           <li
+            data-slot="bounce-sidebar-row"
             hidden={typeof item !== "string" && item.hidden}
             key={`${index}-${label}`}
             ref={(el) => {

@@ -54,7 +54,8 @@ SOFTWARE.
 
 --------------------------------------------------------------------------------
 
-Site UI: web/src/components/ui/bounce-sidebar.tsx and web/src/components/ui/code-block.tsx
+Site UI: web/src/components/ui/bounce-sidebar.tsx, web/src/components/ui/rail-toc.tsx,
+and web/src/components/ui/code-block.tsx
 are adapted from Rare UI (https://rareui.com) and used only as part of this website. They
 are not part of the component registry and are not redistributed through /r.
 

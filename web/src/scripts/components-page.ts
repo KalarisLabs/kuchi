@@ -160,11 +160,6 @@ sidebarToggle?.addEventListener('click', () => {
   sidebarToggle.setAttribute('aria-expanded', String(!expanded));
   sidebarBody.hidden = expanded;
   sidebar.toggleAttribute('data-collapsed', expanded);
-  if (!expanded) window.dispatchEvent(new Event('kuchi:cmp-relayout'));
-});
-$('#cmp-sidebar')?.addEventListener('click',event=>{
-  const link=(event.target as Element).closest<HTMLAnchorElement>('a.cmp-sidebar-link');if(!link)return;
-  event.preventDefault();location.href=`/components/${encodeURIComponent(link.dataset.name!)}`;
 });
 for(const link of $$<HTMLAnchorElement>('.cmp-box-cat'))link.addEventListener('click',event=>{
   event.preventDefault();const key=link.hash.replace('#cat-','');$(`.cmp-chip[data-cat="${CSS.escape(key)}"]`)?.click();$('#browser-heading')?.scrollIntoView();
@@ -208,7 +203,8 @@ $('[data-copy-setup-prompt]')?.addEventListener('click', () =>
 );
 
 // "Saved" in the sidebar box: pick the Saved chip and bring the browser into view.
-$('[data-sidebar-saved]')?.addEventListener('click', () => {
+sidebar?.addEventListener('click', (event) => {
+  if (!(event.target instanceof Element) || !event.target.closest('[data-sidebar-saved]')) return;
   const chip = $<HTMLElement>('.cmp-chip[data-cat="saved"]');
   chip?.click();
   (chip?.closest('section') ?? chip)?.scrollIntoView({ behavior: 'smooth', block: 'start' });

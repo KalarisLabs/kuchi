@@ -20,7 +20,6 @@ const count = $('#cmp-count');
 const empty = $('#cmp-empty');
 const more = $<HTMLButtonElement>('#cmp-more')!;
 const error = $('#cmp-error')!;
-const source = $<HTMLSelectElement>('#cmp-source')!;
 const license = $<HTMLSelectElement>('#cmp-license')!;
 const framework = $<HTMLSelectElement>('#cmp-framework')!;
 const editor = $<HTMLInputElement>('#cmp-editor')!;
@@ -50,13 +49,13 @@ function card(item: ComponentSummary) {
       <span class="cmp-media-overlay"><span class="cmp-preview-pill">${item.video?'Play clip':'View source'}</span></span></span>
     </button>
     <div class="cmp-card-bottom"><div class="cmp-meta"><a class="cmp-title" href="${esc(item.page)}">${esc(item.title)}</a><span class="cmp-cat">${esc(item.category)}</span></div>
-    <p class="cmp-provenance">${esc(item.source)} · ${esc(item.license)} · ${esc(item.framework)}</p>
+    <p class="cmp-provenance"><span class="cmp-publisher"><img src="/favicon.svg" width="15" height="15" alt="" decoding="async">Kuchi</span><span aria-hidden="true">·</span> ${esc(item.license)} · ${esc(item.framework)}</p>
     <p class="cmp-desc-snippet">${esc(item.description)}</p><div class="cmp-card-actions"><div class="cmp-actions-left">
     <button type="button" class="cmp-quick-install" data-copy-cmd="${esc(item.install)}">Copy CLI</button>${favButtonsHTML('component',item.name,item.title)}</div>
     <button type="button" class="cmp-details-btn" data-open="${esc(item.name)}">View code ↗</button></div>
     ${item.editorCompatible?`<a href="/editor?component=${encodeURIComponent(item.name)}">Open in editor →</a>`:''}</div></div>`;
   for (const el of [li,...li.querySelectorAll('*')]) for (const attr of scope) el.setAttribute(attr,'');
-  li.querySelector('img')?.addEventListener('error',e=>(e.target as HTMLElement).classList.add('missing'));
+  li.querySelector('[data-poster]')?.addEventListener('error',e=>(e.target as HTMLElement).classList.add('missing'));
   const media=li.querySelector<HTMLElement>('.cmp-media');
   const video=media?.querySelector('video');
   if(video && matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches) {
@@ -71,7 +70,7 @@ async function load(append=false) {
   more.disabled=true; error.hidden=true;
   const params=new URLSearchParams({offset:String(append?offset:0),limit:'24'});
   if(search?.value.trim()) params.set('q',search.value.trim());
-  for (const [key,value] of [['source',source.value],['license',license.value],['framework',framework.value]]) if(value) params.set(key,value);
+  for (const [key,value] of [['license',license.value],['framework',framework.value]]) if(value) params.set(key,value);
   if(editor.checked)params.set('editor','true');
   if(category==='saved'||category==='liked') params.set('names',favoriteIds(category,'component').join(','));
   else if(category!=='all')params.set('category',category);
@@ -81,9 +80,18 @@ async function load(append=false) {
     const page=await response.json();
     if(request.signal.aborted)return;
     if(!append){results.replaceChildren();held.clear();offset=0;}
-    const ul=document.createElement('ul');ul.className='cmp-grid';for(const attr of scope)ul.setAttribute(attr,'');
-    for(const item of page.items as ComponentSummary[]){held.set(item.name,item);ul.append(card(item));}
-    results.append(ul);offset+=page.items.length;
+    let grid = append ? results.querySelector<HTMLUListElement>(':scope > .cmp-grid') : null;
+    if (!grid) {
+      grid = document.createElement('ul');
+      grid.className = 'cmp-grid';
+      for (const attr of scope) grid.setAttribute(attr, '');
+      results.append(grid);
+    }
+    for (const item of page.items as ComponentSummary[]) {
+      held.set(item.name, item);
+      grid.append(card(item));
+    }
+    offset += page.items.length;
     if(count)count.textContent=`${page.total} components`;
     if(empty)empty.hidden=page.total!==0;
     more.hidden=offset>=page.total;
@@ -95,13 +103,13 @@ for(const input of [search,sidebarSearch])input?.addEventListener('input',()=>{
   if(search && sidebarSearch){search.value=input.value;sidebarSearch.value=input.value;}
   clearTimeout(searchTimer);searchTimer=window.setTimeout(()=>load(),150);
 });
-for(const input of [source,license,framework,editor])input.addEventListener('change',()=>load());
+for(const input of [license,framework,editor])input.addEventListener('change',()=>load());
 for(const chip of $$('.cmp-chip'))chip.addEventListener('click',()=>{
   category=chip.dataset.cat??'all';for(const other of $$('.cmp-chip'))other.setAttribute('aria-pressed',String(other===chip));load();
 });
 more.addEventListener('click',()=>load(true));
 $('#cmp-reset')?.addEventListener('click',()=>{
-  if(search)search.value='';if(sidebarSearch)sidebarSearch.value='';source.value='';license.value='';framework.value='';editor.checked=false;
+  if(search)search.value='';if(sidebarSearch)sidebarSearch.value='';license.value='';framework.value='';editor.checked=false;
   category='all';for(const chip of $$('.cmp-chip'))chip.setAttribute('aria-pressed',String(chip.dataset.cat==='all'));load();
 });
 onFavoritesChange(()=>{if(category==='saved'||category==='liked')load();});
@@ -152,16 +160,23 @@ $('#cmp-d-play')?.addEventListener('click',()=>{dialog.close();playItem(current)
 $('#cmp-copy-cmd')?.addEventListener('click',()=>copy($('#cmp-d-cmd')!.textContent??'','Install command copied'));
 dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
 dialog.addEventListener('close',()=>{sourceRequest++;trigger?.focus();});
-$('#cmp-sidebar')?.addEventListener('click',event=>{
-  const link=(event.target as Element).closest<HTMLAnchorElement>('a.cmp-sidebar-link');if(!link)return;
-  event.preventDefault();location.href=`/components/${encodeURIComponent(link.dataset.name!)}`;
+const sidebarToggle = $<HTMLButtonElement>('[data-sidebar-toggle]');
+const sidebarBody = $('#cmp-sidebar-body');
+const sidebar = $('#cmp-sidebar');
+sidebarToggle?.addEventListener('click', () => {
+  if (!sidebar || !sidebarBody) return;
+  const expanded = sidebarToggle.getAttribute('aria-expanded') === 'true';
+  sidebarToggle.setAttribute('aria-expanded', String(!expanded));
+  sidebarBody.hidden = expanded;
+  sidebar.toggleAttribute('data-collapsed', expanded);
 });
 for(const link of $$<HTMLAnchorElement>('.cmp-box-cat'))link.addEventListener('click',event=>{
   event.preventDefault();const key=link.hash.replace('#cat-','');$(`.cmp-chip[data-cat="${CSS.escape(key)}"]`)?.click();$('#browser-heading')?.scrollIntoView();
 });
 async function fromHash(){
-  const name=decodeURIComponent(location.hash.slice(1)).replace(/^cmp-/,'');
-  if(!name)return;
+  const hash = decodeURIComponent(location.hash.slice(1));
+  if (!hash || hash === 'cmp-title' || hash === 'cmp-main' || hash === 'setup' || hash === 'browser-heading') return;
+  const name = hash.replace(/^cmp-/, '');
   if(name.startsWith('cat-')){$(`.cmp-chip[data-cat="${CSS.escape(name.slice(4))}"]`)?.click();return;}
   if(/^[a-z0-9-]{1,80}$/.test(name))await openItem(name);
 }
@@ -197,7 +212,8 @@ $('[data-copy-setup-prompt]')?.addEventListener('click', () =>
 );
 
 // "Saved" in the sidebar box: pick the Saved chip and bring the browser into view.
-$('[data-sidebar-saved]')?.addEventListener('click', () => {
+sidebar?.addEventListener('click', (event) => {
+  if (!(event.target instanceof Element) || !event.target.closest('[data-sidebar-saved]')) return;
   const chip = $<HTMLElement>('.cmp-chip[data-cat="saved"]');
   chip?.click();
   (chip?.closest('section') ?? chip)?.scrollIntoView({ behavior: 'smooth', block: 'start' });

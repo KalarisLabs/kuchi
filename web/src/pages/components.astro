@@ -10,7 +10,7 @@ import Toast from '../components/Toast.astro';
 import ComponentsSidebar from '../components/ComponentsSidebar';
 import { COMPONENTS_SETUP_PROMPT } from '../lib/component-prompts';
 import { MCP_URL, PLUGIN_COMMAND, SKILL_COMMAND } from '../lib/harnesses';
-import { components, categories, categoryLabels, installCommand, posterUrl, videoUrl, SITE, sourceOf, licenseOf, frameworkOf, sourceLabels } from '../lib/components-catalog';
+import { components, categories, categoryLabels, installCommand, posterUrl, videoUrl, SITE, licenseOf, frameworkOf } from '../lib/components-catalog';
 import { favButtonsHTML } from '../lib/favorites.js';
 
 export const prerender = true;
@@ -121,36 +121,30 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
       <!-- Left Sidebar Navigation -->
       <aside class="cmp-sidebar" id="cmp-sidebar" aria-label="Component directory">
         <div class="cmp-box">
-          <div class="cmp-box-head">
+          <button type="button" class="cmp-box-head" aria-expanded="true" aria-controls="cmp-sidebar-body" data-sidebar-toggle>
             <span class="cmp-box-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
             <span class="cmp-box-title">Components</span>
             <span class="cmp-box-count">{components.length}</span>
-          </div>
+            <svg class="cmp-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
 
-          <div class="cmp-box-cats" aria-label="Jump to a category">
-            {iconCats.map((key) => (
-              <a class="cmp-box-cat" href={`#cat-${key}`} title={categoryLabels[key]} aria-label={categoryLabels[key]}>
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS[key]} />
-              </a>
-            ))}
-          </div>
+          <div class="cmp-box-body" id="cmp-sidebar-body">
+            <div class="cmp-box-cats" aria-label="Jump to a category">
+              {iconCats.map((key) => (
+                <a class="cmp-box-cat" href={`#cat-${key}`} title={categoryLabels[key]} aria-label={categoryLabels[key]}>
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS[key]} />
+                </a>
+              ))}
+            </div>
 
-          <label class="cmp-sidebar-search-label">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-            <input type="search" id="cmp-sidebar-search" placeholder="Filter…" aria-label="Filter components" />
-          </label>
+            <label class="cmp-sidebar-search-label">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+              <input type="search" id="cmp-sidebar-search" placeholder="Filter…" aria-label="Filter components" />
+            </label>
 
-          <div class="cmp-sidebar-nav">
-            <p class="cmp-box-section">Get started</p>
-            <ul class="cmp-box-links">
-              <li><a href="#cmp-title">Introduction</a></li>
-              <li><a href="#setup">Installation</a></li>
-              <li><a href="/blog/remotion-components-for-ai-agents">MCP server</a></li>
-              <li><button type="button" data-sidebar-saved><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21V3Z"/></svg>Saved</button></li>
-            </ul>
-            <nav aria-label="Components navigation">
+            <div class="cmp-sidebar-nav">
               <ComponentsSidebar client:load groups={sidebarGroups} />
-            </nav>
+            </div>
           </div>
         </div>
       </aside>
@@ -246,15 +240,13 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
               <button type="button" class="cmp-chip cmp-chip-mine" data-cat="saved" aria-pressed="false">Saved <span class="mine-count" data-fav-count="saved:component"></span></button>
               <button type="button" class="cmp-chip cmp-chip-mine" data-cat="liked" aria-pressed="false">Liked <span class="mine-count" data-fav-count="liked:component"></span></button>
             </div>
-
-            <span id="cmp-count" class="cmp-count" role="status" aria-live="polite">{components.length} components</span>
           </div>
 
           <div class="catalog-filters">
-            <label>Source<select id="cmp-source"><option value="">All sources</option>{Object.entries(sourceLabels).map(([key,label]) => <option value={key}>{label}</option>)}</select></label>
             <label>License<select id="cmp-license"><option value="">All licenses</option><option value="MIT">MIT</option><option value="Apache-2.0">Apache-2.0</option></select></label>
             <label>Framework<select id="cmp-framework"><option value="">All frameworks</option><option value="remotion">Remotion</option><option value="html">HTML</option></select></label>
             <label><input id="cmp-editor" type="checkbox" /> Browser editor compatible</label>
+            <span id="cmp-count" class="cmp-count" role="status" aria-live="polite">{components.length} components</span>
           </div>
           <!-- Grouped by Category -->
           <div class="cmp-categories-container" id="cmp-results">
@@ -313,7 +305,10 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
                               <span class="cmp-cat">{categoryLabels[item.category] || item.category}</span>
                             </div>
 
-                            <p class="cmp-provenance">{sourceLabels[sourceOf(item)]} · {licenseOf(item)} · {frameworkOf(item)}</p>
+                            <p class="cmp-provenance">
+                              <span class="cmp-publisher"><img src="/favicon.svg" width="15" height="15" alt="" decoding="async" />Kuchi</span>
+                              <span aria-hidden="true">·</span> {licenseOf(item)} · {frameworkOf(item)}
+                            </p>
                             <p class="cmp-desc-snippet">{item.description}</p>
 
                             <div class="cmp-card-actions">
@@ -399,22 +394,34 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
 </BaseLayout>
 
 <style>
-  .catalog-filters { display:flex; gap:16px; flex-wrap:wrap; align-items:center; margin:16px 0 28px; }
+  .catalog-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    margin: 0 0 var(--cmp-grid-gap);
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--k-line);
+  }
   .catalog-filters label { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--k-muted); }
   .catalog-filters select { border:1px solid var(--k-line); background:var(--k-paper); color:var(--k-ink); border-radius:8px; padding:8px; max-width:180px; }
-  .cmp-provenance { font-size:11px; color:var(--k-muted); margin:0; }
+  .cmp-provenance { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--k-muted); margin: 0; }
+  .cmp-publisher { display: inline-flex; align-items: center; gap: 5px; font-weight: 550; color: var(--k-ink); }
+  .cmp-publisher img { display: block; flex: none; width: 15px; height: 15px; object-fit: contain; }
   #cmp-more { margin:24px 0; }
   /* Layout: 2 columns with fixed/sticky sidebar */
   /* Full-bleed docs layout: the sidebar sits on the left edge and the grid uses the rest. */
   .cmp-page-container {
+    --cmp-header-offset: 76px;
+    --cmp-grid-gap: clamp(16px, 1.5vw, 24px);
     width: 100%;
     margin: 0;
-    padding: 0 clamp(16px, 2.2vw, 36px) 0 0;
+    padding: 0 clamp(12px, 3vw, 32px);
   }
 
   .cmp-layout {
     display: flex;
-    gap: clamp(24px, 2.6vw, 44px);
+    gap: clamp(24px, 2.5vw, 44px);
     position: relative;
     align-items: flex-start;
   }
@@ -423,55 +430,56 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
      category shortcuts, the filter, Get started links, then the directory, which scrolls on
      its own inside the box. */
   .cmp-sidebar {
-    width: 268px;
+    width: clamp(300px, 21vw, 360px);
     flex-shrink: 0;
     position: sticky;
-    top: 76px;
-    height: calc(100dvh - 92px);
-    margin: 20px 0 16px clamp(12px, 1.6vw, 24px);
+    top: var(--cmp-header-offset);
+    height: calc(100dvh - var(--cmp-header-offset) - 16px);
+    margin: 20px 0 16px;
   }
   .cmp-box {
     display: flex;
     flex-direction: column;
     gap: 12px;
     height: 100%;
-    padding: 14px 12px 0;
+    padding: 18px 16px 0;
     border: 1px solid var(--k-line);
     border-radius: 16px;
     background: color-mix(in srgb, var(--k-wash) 55%, var(--k-paper));
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -18px rgb(0 0 0 / 0.25);
     overflow: hidden;
   }
-  .cmp-box-head { display: flex; align-items: center; gap: 8px; padding: 0 2px; }
+  .cmp-box-head {
+    display: flex; align-items: center; gap: 8px; padding: 0 2px;
+    width: 100%; border: 0; background: none; color: var(--k-ink); font: inherit; text-align: left; cursor: pointer;
+  }
+  .cmp-box-body { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 12px; }
+  .cmp-box-body[hidden] { display: none; }
+  .cmp-sidebar[data-collapsed] { width: 210px; height: auto; }
+  .cmp-sidebar[data-collapsed] .cmp-box { padding-bottom: 18px; }
+  .cmp-sidebar[data-collapsed] .cmp-box-count { display: none; }
+  .cmp-chevron { flex: none; margin-left: auto; color: var(--k-muted); transition: transform 150ms ease; }
+  .cmp-box-head .cmp-chevron { margin-left: 0; }
+  .cmp-sidebar[data-collapsed] .cmp-box-head .cmp-chevron { margin-left: auto; }
+  .cmp-box-head[aria-expanded='false'] .cmp-chevron { transform: rotate(-90deg); }
+  .cmp-box-head:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 4px; border-radius: 6px; }
   .cmp-box-icon {
     display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px;
     background: var(--k-paper); border: 1px solid var(--k-line); color: var(--k-ink);
   }
-  .cmp-box-title { font-size: 14px; font-weight: 600; color: var(--k-ink); }
+  .cmp-box-title { font-size: 16px; font-weight: 650; color: var(--k-ink); }
   .cmp-box-count {
     margin-left: auto; padding: 1px 7px; border-radius: 999px; font-size: 11.5px; font-variant-numeric: tabular-nums;
     color: var(--k-muted); border: 1px solid var(--k-line); background: var(--k-paper);
   }
   .cmp-box-cats { display: flex; justify-content: space-between; gap: 4px; padding-bottom: 12px; border-bottom: 1px solid var(--k-line); }
   .cmp-box-cat {
-    display: grid; place-items: center; width: 27px; height: 27px; border-radius: 7px;
+    display: grid; place-items: center; width: 32px; height: 32px; border-radius: 7px;
     color: var(--k-muted); text-decoration: none;
     transition: background-color 150ms ease, color 150ms ease;
   }
   .cmp-box-cat:hover { background: var(--k-paper); color: var(--k-ink); text-decoration: none; }
   .cmp-box-cat:focus-visible { outline: 2px solid var(--k-ink); outline-offset: 1px; }
-  .cmp-box-section {
-    margin: 4px 0 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--k-muted);
-  }
-  .cmp-box-links { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 1px; }
-  .cmp-box-links a, .cmp-box-links button {
-    display: flex; align-items: center; gap: 7px; width: 100%; padding: 5px 8px; border: 0; border-radius: 7px;
-    background: none; font: inherit; font-size: 13px; color: var(--k-ink); text-align: left; text-decoration: none; cursor: pointer;
-    transition: background-color 150ms ease;
-  }
-  .cmp-box-links a:hover, .cmp-box-links button:hover { background: var(--k-paper); text-decoration: none; }
-  .cmp-box-links button svg { color: var(--k-muted); }
-
   .cmp-sidebar-search-label {
     display: flex;
     align-items: center;
@@ -498,63 +506,93 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
   }
   /* Everything under the filter scrolls inside the box. */
   .cmp-sidebar-nav {
+    --rail-muted: color-mix(in srgb, var(--k-muted) 58%, var(--k-paper));
     flex: 1;
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    margin: 0 -12px;
-    padding: 0 12px 32px;
+    margin: 0 -16px;
+    padding: 0 16px 32px;
     scrollbar-width: thin;
   }
 
   /* The setup prompt (first hero tab), set in Geist Mono like every prompt preview. */
-  .cmp-prompt { display: grid; gap: 10px; max-width: 720px; }
+  .cmp-prompt { display: grid; gap: 12px; min-width: 0; }
   .cmp-prompt-text {
-    margin: 0; padding: 14px 16px; border-radius: 12px;
+    margin: 0; padding: 16px 20px; border-radius: 12px;
     border: 1px solid var(--k-line); background: var(--k-wash);
-    font-family: var(--font-prompt); font-size: 13.5px; line-height: 1.65; color: var(--k-ink);
+    font-family: var(--font-prompt); font-size: 14px; line-height: 1.65; color: var(--k-ink);
     white-space: pre-wrap; overflow-wrap: anywhere;
   }
   .cmp-prompt-copy { justify-self: start; }
 
-  /* The list itself is ComponentsSidebar (bounce-sidebar): React renders it, so these
-     rules reach in with :global. The active row is the one the bouncing dot sits on. */
-  .cmp-sidebar-nav :global([data-slot='bounce-sidebar']) {
+  /* Rare UI Rail TOC follows the sidebar's scroll and bends at each nested section. */
+  .cmp-sidebar-nav :global([data-slot='rail-toc-list']) {
     list-style: none;
     margin: 0;
+    padding: 0;
   }
-  .cmp-sidebar-nav :global(.cmp-sidebar-link) {
-    font-size: 13px;
-    line-height: 1.35;
+  .cmp-sidebar-nav :global([data-slot='rail-toc-heading']),
+  .cmp-sidebar-nav :global([data-slot='rail-toc-link']) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding-block: 6px;
+    padding-inline-end: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    text-align: left;
+    text-decoration: none;
+    font: inherit;
+    cursor: pointer;
+    position: relative;
+  }
+  .cmp-sidebar-nav :global([data-slot='rail-toc-heading']) {
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 650;
+    line-height: 1.45;
+    color: var(--k-ink);
+    letter-spacing: -0.01em;
+  }
+  .cmp-sidebar-nav :global([data-slot='rail-toc-link']) {
+    min-height: 32px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: color-mix(in srgb, var(--k-ink) 78%, var(--k-paper));
+  }
+  .cmp-sidebar-nav :global([data-slot='rail-toc-link']:hover),
+  .cmp-sidebar-nav :global([data-slot='rail-toc-link'][data-active='true']) {
+    color: var(--k-ink);
+  }
+  .cmp-sidebar-nav :global([data-slot='rail-toc-link'][data-active='true']) { font-weight: 600; }
+  .cmp-sidebar-nav :global([data-slot='rail-toc-heading']:focus-visible),
+  .cmp-sidebar-nav :global([data-slot='rail-toc-link']:focus-visible) {
+    outline: 2px solid var(--k-accent);
+    outline-offset: -2px;
+  }
+  .cmp-sidebar-nav :global([data-slot='rail-toc-heading'] svg),
+  .cmp-sidebar-nav :global([data-slot='rail-toc-link'] svg) {
+    flex: none;
+    margin-inline-start: auto;
     color: var(--k-muted);
-    text-decoration: none;
-    transition: color 160ms ease;
+    transition: transform 150ms ease;
   }
-  .cmp-sidebar-nav :global(.cmp-sidebar-link:hover) {
-    color: var(--k-ink);
-    text-decoration: none;
-  }
-  .cmp-sidebar-nav :global(.cmp-sidebar-link[data-active='true']) {
-    color: var(--k-ink);
-    font-weight: 600;
-  }
-  .cmp-sidebar-nav :global([data-slot='bounce-sidebar-heading']) {
-    padding-top: 22px;
-  }
-  .cmp-sidebar-nav :global([data-slot='bounce-sidebar-heading']:first-of-type) {
-    padding-top: 0;
-  }
+  .cmp-sidebar-nav :global([data-slot='rail-toc-heading'][aria-expanded='false'] svg) { transform: rotate(-90deg); }
 
   /* Main Content */
   .cmp-main {
     flex: 1;
     min-width: 0;
-    padding: 36px 0 96px;
+    padding: 20px 0 96px;
   }
 
   /* Hero */
   .cmp-hero {
-    margin-bottom: 56px;
+    width: 100%;
+    margin: 0;
   }
 
   .cmp-hero-badge {
@@ -572,6 +610,7 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
   }
 
   .cmp-hero h1 {
+    scroll-margin-top: calc(var(--cmp-header-offset) + 12px);
     font-size: clamp(36px, 5.2vw, 64px);
     line-height: 1.05;
     letter-spacing: -0.04em;
@@ -580,9 +619,9 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
   }
 
   .cmp-hero-desc {
-    max-width: 68ch;
-    margin: 0 0 28px;
-    color: var(--k-muted);
+    max-width: 88ch;
+    margin: 0 0 24px;
+    color: color-mix(in srgb, var(--k-ink) 78%, var(--k-paper));
     line-height: 1.65;
     font-size: 16px;
   }
@@ -625,8 +664,10 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
   .cmp-agent {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    max-width: 720px;
+    gap: 16px;
+    width: 100%;
+    min-width: 0;
+    scroll-margin-top: calc(var(--cmp-header-offset) + 12px);
   }
   .cmp-agent-tabs {
     display: flex;
@@ -651,17 +692,18 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
     border-color: var(--k-ink);
   }
   .cmp-agent-tab:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; }
+  .cmp-agent-panel[hidden] { display: none; }
   .cmp-agent-panel {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
   }
   .cmp-agent-note,
   .cmp-agent-next {
     margin: 0;
-    font-size: 13.5px;
-    line-height: 1.6;
-    color: var(--k-muted);
+    font-size: 15px;
+    line-height: 1.65;
+    color: color-mix(in srgb, var(--k-ink) 78%, var(--k-paper));
   }
   .cmp-agent-next code {
     font-family: var(--k-mono);
@@ -672,10 +714,13 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
   .cmp-agent-next a { color: var(--k-ink); white-space: nowrap; }
 
   .cmp-section-header {
-    margin-bottom: 24px;
+    margin-bottom: 20px;
   }
   .cmp-section-header h2 {
-    font-size: 24px;
+    scroll-margin-top: calc(var(--cmp-header-offset) + 12px);
+    font-size: clamp(26px, 2.5vw, 34px);
+    font-weight: 650;
+    color: var(--k-ink);
     letter-spacing: -0.02em;
     margin: 0 0 6px;
   }
@@ -687,21 +732,18 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
 
   /* Browser & Tools */
   .cmp-browser {
-    margin-top: 64px;
+    margin-top: clamp(40px, 4vw, 56px);
+    scroll-margin-top: calc(var(--cmp-header-offset) + 12px);
   }
 
   .cmp-tools {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 16px;
-    margin-bottom: 32px;
-    padding-bottom: 24px;
-    border-bottom: 1px solid var(--k-line);
+    display: grid;
+    gap: 12px;
+    margin-bottom: 16px;
   }
 
   .cmp-search-wrap {
-    flex: 1 1 320px;
+    width: 100%;
   }
 
   .cmp-chips {
@@ -741,11 +783,11 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
   .cmp-categories-container {
     display: flex;
     flex-direction: column;
-    gap: 48px;
+    gap: 32px;
   }
 
   .cmp-cat-section {
-    scroll-margin-top: 24px;
+    scroll-margin-top: calc(var(--cmp-header-offset) + 12px);
   }
 
   .cmp-cat-heading {
@@ -758,7 +800,9 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
   }
   .cmp-cat-heading h3 {
     margin: 0;
-    font-size: 20px;
+    font-size: 24px;
+    font-weight: 650;
+    color: var(--k-ink);
     letter-spacing: -0.02em;
   }
   .cmp-cat-count {
@@ -775,12 +819,12 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+    gap: var(--cmp-grid-gap);
   }
 
   .cmp-card {
-    scroll-margin-top: 80px;
+    scroll-margin-top: calc(var(--cmp-header-offset) + 12px);
     transition: transform 200ms ease, box-shadow 200ms ease;
   }
   .cmp-card[hidden] {
@@ -876,11 +920,11 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
   }
 
   .cmp-card-bottom {
-    padding: 14px 16px 16px;
+    padding: 16px;
     display: flex;
     flex-direction: column;
     flex: 1;
-    gap: 10px;
+    gap: 8px;
   }
 
   .cmp-meta {
@@ -923,8 +967,8 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin-top: 6px;
-    padding-top: 10px;
+    margin-top: 4px;
+    padding-top: 12px;
     border-top: 1px solid var(--k-line);
   }
 
@@ -1116,6 +1160,9 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
   }
 
   /* Responsive Breakpoints */
+  @media (max-width: 1500px) {
+    .cmp-page-container { --cmp-header-offset: 116px; }
+  }
   @media (max-width: 960px) {
     .cmp-sidebar {
       display: none;
@@ -1129,6 +1176,7 @@ const agentSetups: { id: string; label: string; note: string; prompt?: string; c
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .cmp-chevron, .cmp-sidebar-nav :global([data-slot='rail-toc-heading'] svg) { transition: none; }
     .cmp-dialog[open] { animation: none; }
     .cmp-media video { transition: none; }
     .cmp-card { transition: none; }

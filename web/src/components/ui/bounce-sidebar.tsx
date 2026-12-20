@@ -4,6 +4,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from "react";
 import { motion, useAnimate } from "motion/react";
 import { arc } from "motion";
+import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const useIsomorphicLayoutEffect =
@@ -13,8 +14,8 @@ type ItemAttrs = Record<string, string | undefined>;
 
 export type BounceSidebarItem =
   | string
-  | { label: string; href?: string; attrs?: ItemAttrs }
-  | { label: string; heading: true; attrs?: ItemAttrs };
+  | { label: string; href?: string; attrs?: ItemAttrs; hidden?: boolean }
+  | { label: string; heading: true; attrs?: ItemAttrs; expanded?: boolean; onToggle?: () => void };
 
 export type BounceSidebarProps = Omit<ComponentProps<"ul">, "onChange"> & {
   items: BounceSidebarItem[];
@@ -44,6 +45,8 @@ export function BounceSidebar({
 }: BounceSidebarProps) {
   const [internalValue, setInternalValue] = useState(defaultValue);
   const activeIndex = value ?? internalValue;
+  const activeItem = items[activeIndex];
+  const activeVisible = activeItem !== undefined && !(typeof activeItem !== "string" && "hidden" in activeItem && activeItem.hidden);
 
   const [dot, animate] = useAnimate<HTMLSpanElement>();
   const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
@@ -60,7 +63,7 @@ export function BounceSidebar({
     let cancelled = false;
     const snap = () => {
       const el = itemRefs.current[activeIndex];
-      if (cancelled || !el || !dot.current) return;
+      if (cancelled || !el || el.hidden || !dot.current) return;
       const dpr = window.devicePixelRatio || 1;
       const size = Math.round(6 * dpr) / dpr;
       const toY =
@@ -81,7 +84,7 @@ export function BounceSidebar({
 
   useEffect(() => {
     const el = itemRefs.current[activeIndex];
-    if (!el || !dot.current) return;
+    if (!el || el.hidden || !el.offsetHeight || !dot.current) return;
 
     const dpr = window.devicePixelRatio || 1;
     const toY =
@@ -131,7 +134,7 @@ export function BounceSidebar({
           width: dotSize,
           height: dotSize,
           backgroundColor: dotColor,
-          opacity: ready ? 1 : 0,
+          opacity: ready && activeVisible ? 1 : 0,
         }}
       />
 
@@ -155,7 +158,11 @@ export function BounceSidebar({
                 attrs?.className,
               )}
             >
-              {label}
+              {item.onToggle ? (
+                <button type="button" aria-expanded={item.expanded} onClick={item.onToggle}>
+                  {label}<ChevronDown size={16} aria-hidden="true" />
+                </button>
+              ) : label}
             </li>
           );
         }
@@ -171,6 +178,8 @@ export function BounceSidebar({
 
         return (
           <li
+            data-slot="bounce-sidebar-row"
+            hidden={typeof item !== "string" && item.hidden}
             key={`${index}-${label}`}
             ref={(el) => {
               itemRefs.current[index] = el;

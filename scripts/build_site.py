@@ -56,7 +56,7 @@ for video in videos:
         video['poster'] = f"{MEDIA_URL}/previews/{Path(video['poster']).name}"
     else:
         video['poster'] = f'https://raw.githubusercontent.com/{REPO}/main/' + video['poster']
-(OUT / 'videos.json').write_text(json.dumps(videos, ensure_ascii=False) + '\n')
+(OUT / 'videos.json').write_text(json.dumps(videos, ensure_ascii=False) + '\n', encoding='utf-8')
 # Media stays in the catalog repository. External canonical references are not
 # duplicated into the static asset deployment.
 sizes = {}
@@ -82,7 +82,7 @@ for video in json.loads((ROOT / 'data/videos.json').read_text(encoding='utf-8'))
         except OSError:
             shutil.copy2(source, target)
     sizes['/' + target.relative_to(MEDIA_DIR).as_posix()] = target.stat().st_size
-(ROOT / 'site-worker/asset-sizes.json').write_text(json.dumps(sizes) + '\n')
+(ROOT / 'site-worker/asset-sizes.json').write_text(json.dumps(sizes) + '\n', encoding='utf-8')
 verify_site(OUT)
 verify_runtime_assets(OUT)
 print(f'Built {OUT} with {len(videos)} published playable references.')

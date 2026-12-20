@@ -535,3 +535,35 @@ test('videos, breakdowns and components carry links a harness can open from the 
     assert.deepEqual(links(await call(client, 'kuchi_get_component', {name:'text-reveal'})).map(l => l.uri), ['https://kuchi.kalarislabs.com/r/text-reveal.json']);
   } finally { await close(); }
 });
+
+test('check_remake scales the reference by the stated target length', async () => {
+  const {client, close} = await connect();
+  try {
+    const ref = data(await call(client, 'kuchi_get_breakdown', {reference:'4', response_format:'json'})).shots;
+    const length = ref.at(-1).end_s - ref[0].start_s;
+    // A remake at exactly twice the reference length, each shot doubled: on time.
+    const shots = ref.map((s, i) => ({start_s:s.start_s * 2, end_s:s.end_s * 2, reference_shot:i + 1}));
+    const r = data(await call(client, 'kuchi_check_remake', {reference:'4', target_seconds:length * 2, response_format:'json', shots}));
+    assert.equal(r.timing.scale, 2);
+    assert.equal(r.timing.on_time, ref.length);
+    // Even shots against an uneven reference: each is judged at the target's scale,
+    // not inflated by the median of per-shot ratios.
+    const even = ref.map((_, i) => ({start_s:i * length / ref.length, end_s:(i + 1) * length / ref.length, reference_shot:i + 1}));
+    const e = data(await call(client, 'kuchi_check_remake', {reference:'4', target_seconds:length, response_format:'json', shots:even}));
+    assert.equal(e.timing.scale, 1);
+    for (const i of e.issues.filter(x => /at your video's scale/.test(x.problem))) {
+      const expected = Number(i.problem.match(/runs ([\d.]+)s\.$/)[1]);
+      assert.ok(expected <= length, `a shot cannot be expected to run ${expected}s in a ${length}s video`);
+    }
+  } finally { await close(); }
+});
+
+test('a repaired call that still fails leads with what was adjusted', async () => {
+  const {client, close} = await connect();
+  try {
+    const r = await call(client, 'kuchi_check_remake', {reference:'4', shots:[{seconds:3, description:'Logo'}]});
+    assert.equal(r.isError, true);
+    assert.match(r.content[0].text, /^Kuchi adjusted this call's arguments before checking them, and the call still failed\. Adjustments: .*shots\[0\]\.seconds: not an argument/);
+    assert.match(r.content.at(-1).text, /shots/);
+  } finally { await close(); }
+});

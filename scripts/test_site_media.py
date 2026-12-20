@@ -12,7 +12,7 @@ class PublishedMediaTests(unittest.TestCase):
             video = {'id': 34, 'video': 'videos/grok-bot-online-shopping.mp4',
                      'watchUrl': 'https://kuchi.kalarislabs.com/assets/34.mp4',
                      'poster': 'previews/grok-bot-online-shopping.jpg'}
-            (out / 'videos.json').write_text(json.dumps([video]))
+            (out / 'videos.json').write_text(json.dumps([video]), encoding='utf-8')
             with self.assertRaisesRegex(ValueError, 'published watchUrl'):
                 verify_site(out)
 
@@ -20,7 +20,7 @@ class PublishedMediaTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             url = 'https://github.com/user-attachments/assets/published-video'
-            (out / 'videos.json').write_text(json.dumps([{'id': 67, 'video': url, 'watchUrl': url, 'poster': 'https://example.com/poster.jpg'}]))
+            (out / 'videos.json').write_text(json.dumps([{'id': 67, 'video': url, 'watchUrl': url, 'poster': 'https://example.com/poster.jpg'}]), encoding='utf-8')
             self.assertEqual(verify_site(out, require_local_media=True), 1)
 
     def test_published_catalog_requires_the_file_when_deploying_local_assets(self):
@@ -29,7 +29,7 @@ class PublishedMediaTests(unittest.TestCase):
             video = {'id': 34, 'video': 'https://kuchi.kalarislabs.com/assets/34.mp4',
                      'watchUrl': 'https://kuchi.kalarislabs.com/assets/34.mp4',
                      'poster': 'https://raw.githubusercontent.com/kalarislabs/kuchi/main/previews/grok-bot-online-shopping.jpg'}
-            (out / 'videos.json').write_text(json.dumps([video]))
+            (out / 'videos.json').write_text(json.dumps([video]), encoding='utf-8')
             with self.assertRaisesRegex(ValueError, 'asset is missing'):
                 verify_site(out, require_local_media=True)
             (out / 'assets').mkdir()
@@ -41,14 +41,14 @@ class RuntimeAssetTests(unittest.TestCase):
     def test_rejects_missing_dynamic_analytics_dependency(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
-            (out / 'index.html').write_text('<script type="module" src="app.js"></script>')
-            (out / 'app.js').write_text("import('./analytics.mjs').catch(()=>null)")
+            (out / 'index.html').write_text('<script type="module" src="app.js"></script>', encoding='utf-8')
+            (out / 'app.js').write_text("import('./analytics.mjs').catch(()=>null)", encoding='utf-8')
             with self.assertRaisesRegex(ValueError, 'Missing runtime asset: analytics.mjs'):
                 verify_runtime_assets(out)
-            (out / 'analytics.mjs').write_text("import {eventProperties} from './analytics-events.mjs';")
+            (out / 'analytics.mjs').write_text("import {eventProperties} from './analytics-events.mjs';", encoding='utf-8')
             with self.assertRaisesRegex(ValueError, 'Missing runtime asset: analytics-events.mjs'):
                 verify_runtime_assets(out)
-            (out / 'analytics-events.mjs').write_text('export const eventProperties=()=>({});')
+            (out / 'analytics-events.mjs').write_text('export const eventProperties=()=>({});', encoding='utf-8')
             self.assertEqual(verify_runtime_assets(out), 3)
 
 

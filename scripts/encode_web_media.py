@@ -53,7 +53,7 @@ def main():
     args = parser.parse_args()
 
     videos = json.loads((ROOT / 'data/videos.json').read_text(encoding='utf-8'))
-    state = {} if args.force or not STATE.exists() else json.loads(STATE.read_text())
+    state = {} if args.force or not STATE.exists() else json.loads(STATE.read_text(encoding='utf-8'))
     (OUT / 'assets').mkdir(parents=True, exist_ok=True)
     work = []
     for video in videos:
@@ -80,7 +80,7 @@ def main():
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
         for path, stamp in pool.map(run, work):
             state[path] = stamp
-            STATE.write_text(json.dumps(state, indent=1) + '\n')
+            STATE.write_text(json.dumps(state, indent=1) + '\n', encoding='utf-8')
     total_in = sum((ROOT / v['video']).stat().st_size for v in videos if (ROOT / v['video']).exists())
     total_out = sum(p.stat().st_size for p in (OUT / 'assets').glob('*.mp4'))
     print(f'Encoded {len(work)} file(s). Web copies: {total_out / 1e6:.0f} MB (originals {total_in / 1e6:.0f} MB).')

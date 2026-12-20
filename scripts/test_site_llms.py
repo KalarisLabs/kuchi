@@ -4,7 +4,7 @@ from pathlib import Path
 from site_llms import render_llms
 
 ROOT = Path(__file__).resolve().parent.parent
-videos = json.loads((ROOT / 'data/videos.json').read_text())
+videos = json.loads((ROOT / 'data/videos.json').read_text(encoding='utf-8'))
 text = render_llms(videos)
 assert '`https://kuchi.kalarislabs.com/mcp`' in text
 assert 'agent/SKILL.md' in text
